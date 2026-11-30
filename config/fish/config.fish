@@ -161,7 +161,16 @@ function ginit
     git commit -m "$msg"
     git push -u origin main
 end
+# Download series to ~/Videos/movie with season/episode sorting (-s), no mox subdir (--sort-root .)
+# -c 16: connections | -r 15: retries | -t 45: timeout (s)
+function moxs
+    mox -c 16 -r 15 -t 45 -s --sort-root . -d ~/Videos/movie $argv
+end
 
+# Download movies directly to ~/Videos/movie without extra category folders (no -s)
+function moxf
+    mox -c 16 -r 15 -t 45 -d ~/Videos/movie $argv
+end
 # Quick download a folder from GitHub with npx degit
 function gh-folder
     set url $argv[1]
