@@ -22,28 +22,51 @@ alias netclean='sudo iptables -F && sudo iptables -X'
 abbr con 'ping -c 5 8.8.8.8'
 abbr myip 'curl ifconfig.co'
 abbr untar 'tar -zxvf'
+#
+# ─── IRMB STARTUP BANNER ───
 
-# Banner
-if type -q lolcat
-    echo "
-            ▀▀▀▀        ▀■▄▄▄        ▐■▄        ░░░░       ▀▄▄▄
-            ▐▓██▓▌   ▐▓██▓▓█▓▓▓▄▄▄    █▄▒▒▄▄ ▄▄▓▒█▓▓   ▐▓██▓▓▓███▄▄
-            ▐▒▓▓▓▌   ▐▒▓▓▓██████▓█▌   ▓▒░░▒░▄█▓█░░▒▌   ▐▒▓▓▓███░░░█▌
-            ▐░▒▒▒▌   ▐░▒▒▒▀▀▀ ▒▓░░▌   ▒▓▓▓▀██▀▀▓▓▓░▒   ▐░▒▒▒▀▀▀▓▒▒▒▓
-            ▐░░░░▌   ▐░░░░█   ▄▓▓▓▓█   ░░▒▒▌▐▓ ▐░░░█░   ▐░░░░   ▀▀██▀
-            ▀▒▓▓▓▌   ▀▒▓▓▓░▄▒▓▓▓▀▀▀   ▓▓░░▒ ░ ░▓▓▓░▀   ▀▒▓▓░█░░▒▓▓▄
-            ▐▒▒▒▒▌   ▐▒▒▒▒▌▀▀▓▓▄▄     ░░▓▓▓   ░▒▒▒░▌   ▐▒▒▒▒▄  ▄▒▓▓▓
-            ▐░░░░░   ▐░░░░░   ▀░░░░░   ▓ ░░░   ▒░░░░    ▐░░░░░░░░░░░▀
-    " | lolcat
-    echo "    🕒 Boot: $(uptime -s | cut -d' ' -f2) | Up: $(uptime -p | sed -e 's/up //' -e 's/ hours\?,/h/' -e 's/ minutes\?/m/')" | lolcat
-    echo "    ⚡ Arch Linux Environment :: Stay Creative" | lolcat
-    echo ""
+if status is-interactive
+    irmb_banner
 end
+# # Banner
+# if type -q lolcat
+#     echo "
+#             ▀▀▀▀        ▀■▄▄▄        ▐■▄        ░░░░       ▀▄▄▄
+#             ▐▓██▓▌   ▐▓██▓▓█▓▓▓▄▄▄    █▄▒▒▄▄ ▄▄▓▒█▓▓   ▐▓██▓▓▓███▄▄
+#             ▐▒▓▓▓▌   ▐▒▓▓▓██████▓█▌   ▓▒░░▒░▄█▓█░░▒▌   ▐▒▓▓▓███░░░█▌
+#             ▐░▒▒▒▌   ▐░▒▒▒▀▀▀ ▒▓░░▌   ▒▓▓▓▀██▀▀▓▓▓░▒   ▐░▒▒▒▀▀▀▓▒▒▒▓
+#             ▐░░░░▌   ▐░░░░█   ▄▓▓▓▓█   ░░▒▒▌▐▓ ▐░░░█░   ▐░░░░   ▀▀██▀
+#             ▀▒▓▓▓▌   ▀▒▓▓▓░▄▒▓▓▓▀▀▀   ▓▓░░▒ ░ ░▓▓▓░▀   ▀▒▓▓░█░░▒▓▓▄
+#             ▐▒▒▒▒▌   ▐▒▒▒▒▌▀▀▓▓▄▄     ░░▓▓▓   ░▒▒▒░▌   ▐▒▒▒▒▄  ▄▒▓▓▓
+#             ▐░░░░░   ▐░░░░░   ▀░░░░░   ▓ ░░░   ▒░░░░    ▐░░░░░░░░░░░▀
+#         " | lolcat
+#
+#     set -l session_str 0m
+#     set -l state_file "$HOME/.cache/work_session_state"
+#
+#     if test -f "$state_file"
+#         set -l total_sec (cat "$state_file" | string split " ")[2]
+#         if test -n "$total_sec"
+#             set -l hours (math -s0 "$total_sec / 3600")
+#             set -l mins (math -s0 "($total_sec % 3600) / 60")
+#             if test "$hours" -gt 0
+#                 set session_str "$hours"h" $mins"m
+#             else
+#                 set session_str "$mins"m
+#             end
+#         end
+#     end
+#
+#     set -l boot_time (uptime -s | cut -d' ' -f2)
+#     echo "    🕒 Boot: $boot_time | Session: $session_str" | lolcat
+#     echo "    ⚡ Arch Linux Environment :: Stay Creative" | lolcat
+#     echo ""
+# end
 
 # === System & Keyboard Fixes ===
 function setkey --description 'تنظیم چیدمان فارسی ویندوزی و سوییچ سریع با Alt+Shift'
     localectl set-x11-keymap us,ir pc105 ",pes_keypad" grp:alt_shift_toggle
-    kwriteconfig6 --file kglobalshortcutsrc --group "KDE Keyboard Layout Switcher" --key "Switch to Next Keyboard Layout" "none"
+    kwriteconfig6 --file kglobalshortcutsrc --group "KDE Keyboard Layout Switcher" --key "Switch to Next Keyboard Layout" none
     echo "Keyboard Layout (Persian Windows + Fast Alt+Shift) Configured! ✅"
 end
 
@@ -105,6 +128,17 @@ function clone
     end
 end
 
+# Download series to ~/Videos/movie with season/episode sorting (-s), no mox subdir (--sort-root .)
+# -c 16: connections | -r 15: retries | -t 45: timeout (s)
+function moxs
+    mox -c 16 -r 15 -t 45 -s --sort-root . -d ~/Videos/movie $argv
+end
+
+# Download movies directly to ~/Videos/movie without extra category folders (no -s)
+function moxf
+    mox -c 16 -r 15 -t 45 -d ~/Videos/movie $argv
+end
+
 function gcb
     set -l branch master
     read -P "Enter GitHub repository link: " repo_link
@@ -114,24 +148,81 @@ function gcb
     end
     git clone --branch $branch $repo_link $dir_name
 end
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Authentication
+# IR-MB // RED PROTOCOL
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-# === GitHub Auth & Remote Helpers ===
 set -gx GITHUB_USER Irmb7108
-if not set -q GITHUB_TOKEN
-    # نکته: توکن اصلی خود را به جای YOUR_TOKEN_HERE قرار دهید
-    set -gx GITHUB_TOKEN YOUR_TOKEN_HERE
-end
 
-function git-link
-    if test (count $argv) -eq 0
+# Authentication managed by GitHub CLI (gh)
+# No hardcoded access tokens
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# IR-MB // GitHub Remote Manager
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function git-link --description "Connect local Git repository to GitHub"
+
+    if test (count $argv) -ne 1
+        set_color yellow
         echo "Usage: git-link <repo-name>"
+        set_color normal
         return 1
     end
-    git remote add origin "https://$GITHUB_USER:$GITHUB_TOKEN@github.com/$GITHUB_USER/$argv[1].git"
-    echo "Linked to https://github.com/$GITHUB_USER/$argv[1].git with token!"
-end
 
-function gpush
+    if not git rev-parse --git-dir >/dev/null 2>&1
+        set_color red
+        echo "✘ Not a Git repository."
+        set_color normal
+        return 1
+    end
+
+    if not set -q GITHUB_USER; or test -z "$GITHUB_USER"
+        set_color red
+        echo "✘ GITHUB_USER is not configured."
+        set_color normal
+        return 1
+    end
+
+    set -l repo (string replace -r '\.git$' '' -- "$argv[1]")
+
+    if not string match -qr '^[A-Za-z0-9_.-]+$' -- "$repo"
+        echo "✘ Invalid repository name."
+        return 1
+    end
+
+    set -l url "https://github.com/$GITHUB_USER/$repo.git"
+
+    if git remote | grep -qx origin
+
+        set_color yellow
+        echo "⚠ Remote origin already exists."
+        set_color normal
+
+        read -P "  Replace origin? [y/N]: " answer
+
+        if not string match -qr '^[Yy]$' -- "$answer"
+            echo "Operation cancelled."
+            return 0
+        end
+
+        git remote set-url origin "$url"
+        or return 1
+
+    else
+
+        git remote add origin "$url"
+        or return 1
+
+    end
+
+    set_color green
+    echo "✔ GitHub remote configured successfully."
+    set_color cyan
+    echo "  $url"
+    set_color normal
+
+    endfunction gpush
     git add .
     set -l msg update
     if test (count $argv) -gt 0
@@ -161,26 +252,19 @@ function ginit
     git commit -m "$msg"
     git push -u origin main
 end
-# Download series to ~/Videos/movie with season/episode sorting (-s), no mox subdir (--sort-root .)
-# -c 16: connections | -r 15: retries | -t 45: timeout (s)
-function moxs
-    mox -c 16 -r 15 -t 45 -s --sort-root . -d ~/Videos/movie $argv
-end
-
-# Download movies directly to ~/Videos/movie without extra category folders (no -s)
-function moxf
-    mox -c 16 -r 15 -t 45 -d ~/Videos/movie $argv
-end
-# Quick download a folder from GitHub with npx degit
 function gh-folder
     set url $argv[1]
     set dest $argv[2]
 
     set clean_path (string replace -r '^https?://github.com/' '' $url | string replace -r '/tree/[^/]+/' '/')
 
+    # اگر مقصد وارد نشد، نام آخرین پوشه گیت‌هاب را به عنوان مقصد در نظر بگیر
     if test -z "$dest"
         set dest (basename $clean_path)
     end
 
     npx degit $clean_path $dest --force
 end
+
+# opencode
+fish_add_path /home/ir-mb/.opencode/bin
