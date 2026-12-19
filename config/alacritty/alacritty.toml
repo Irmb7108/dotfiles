@@ -1,96 +1,163 @@
-# ==============================
-# Alacritty Configuration File
-# Enhanced Version
-# Font: SF Mono
-# Theme: dr460nized / Garuda-inspired
-# Ctrl+C/V keybindings
-# ==============================
-#[font]
-#normal = { family = "LilexNerdFont", style = "Regular" }
-#bold = { family = "LilexNerdFont", style = "Bold" }
-#italic = { family = "LilexNerdFont", style = "Italic" }
-#bold_italic = { family = "LilexNerdFont", style = "Bold Italic" }
-#size = 12.0
-#offset = { x = 0, y = 1 }
-#glyph_offset = { x = 0, y = 0 }
-
-
-
-[colors]
-[colors.primary]
-background = "#101421"
-foreground = "#fffbf6"
-[colors.normal]
-black = "#2e2e2e"
-red = "#eb4129"
-green = "#abe047"
-yellow = "#f6c744"
-blue = "#47a0f3"
-magenta = "#7b5cb0"
-cyan = "#64dbed"
-white = "#e5e9f0"
-[colors.bright]
-black = "#565656"
-red = "#ec5357"
-green = "#c0e17d"
-yellow = "#f9da6a"
-blue = "#49a4f8"
-magenta = "#a47de9"
-cyan = "#99faf2"
-white = "#ffffff"
 [general]
+working_directory = "None"
 live_config_reload = true
-# import = [
-#   "./themes/Theme2.toml"
-# ]
+import = [
+  #"~/.config/alacritty/themes/"
+  "~/.config/alacritty/themes/fsociety.toml"
+]
 
-[terminal.shell]
-program = "/usr/bin/fish"
-args = ["-l"]
+[env]
+TERM = "xterm-256color"
+WINIT_X11_SCALE_FACTOR = "1.0"
 
 [window]
-startup_mode = "Windowed"
-title = "Alacritty"
-dynamic_title = true
-decorations_theme_variant = "None"
-decorations = "Full"
-opacity = 0.95
-blur = true
-padding = { x = 10, y = 10 }
+dimensions = { columns = 96, lines = 27 }
 
+padding = { x = 14, y = 12 }
+
+dynamic_padding = true
+
+decorations = "Full"
+
+opacity = 0.92
+
+blur = false
+
+startup_mode = "Windowed"
+
+title = "FSOCIETY // Hello, Friend."
+
+dynamic_title = false
+
+class = { instance = "Alacritty", general = "Alacritty" }
+
+decorations_theme_variant = "Dark"
+# [window]
+# dimensions = { columns = 100, lines = 30 }
+# dynamic_padding = true
+# decorations = "Full"
+# opacity = 0.95
+# title = "Alacritty@CachyOS"
+# class = { instance = "Alacritty", general = "Alacritty" }
+# decorations_theme_variant = "Dark"
+#
 [scrolling]
 history = 10000
 multiplier = 3
+[font]
 
-[bell]
-animation = "Linear"
-duration = 0
+normal = { family = "MesloLGS Nerd Font Mono", style = "Regular" }
 
+bold = { family = "MesloLGS Nerd Font Mono", style = "Bold" }
+
+italic = { family = "MesloLGS Nerd Font Mono", style = "Italic" }
+
+bold_italic = { family = "MesloLGS Nerd Font Mono", style = "Bold Italic" }
+
+size = 12.0
+
+offset = { x = 0, y = 2 }
+
+glyph_offset = { x = 0, y = 0 }
+
+
+
+
+#
+#
+# [colors.primary]
+# background = "#0a0a0a"
+# foreground = "#bbbbbb"
+#
+# [colors.cursor]
+# text = "#0a0a0a"
+# cursor = "#00ff41"
+#
+# [colors.selection]
+# background = "#b5d5ff"
+# text = "#000000"
+#
+# [colors.normal]
+# black   = "#121212"
+# red     = "#fa2573"
+# green   = "#98e123"
+# yellow  = "#dfd460"
+# blue    = "#1080d0"
+# magenta = "#8700ff"
+# cyan    = "#43a8d0"
+# white   = "#bbbbbb"
+#
+# [colors.bright]
+# black   = "#555555"
+# red     = "#f6669d"
+# green   = "#b1e05f"
+# yellow  = "#fff26d"
+# blue    = "#00afff"
+# magenta = "#af87ff"
+# cyan    = "#51ceff"
+# white   = "#ffffff"
+# [colors]
+# draw_bold_text_with_bright_colors = true
+# [colors.primary]
+# background = "#0c0c0e"
+# foreground = "0xD8DEE9"
+#
+# [colors.normal]
+# black = "0x3B4252"
+# red = "0xBF616A"
+# green = "0xA3BE8C"
+# yellow = "0xEBCB8B"
+# blue = "0x81A1C1"
+# magenta = "0xB48EAD"
+# cyan = "0x88C0D0"
+# white = "0xE5E9F0"
+#
+# [colors.bright]
+# black = "0x4C566A"
+# red = "0xBF616A"
+# green = "0xA3BE8C"
+# yellow = "0xEBCB8B"
+# blue = "0x81A1C1"
+# magenta = "0xB48EAD"
+#
 [selection]
 semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
 save_to_clipboard = true
-
 [cursor]
-style = { shape = "Block", blinking = "Off" }
+
+style = { shape = "Block", blinking = "Always" }
+
+vi_mode_style = { shape = "Block", blinking = "Off" }
+
+blink_interval = 600
+
+blink_timeout = 0
+
 unfocused_hollow = true
-thickness = 0.15
 
+thickness = 0.18
 [mouse]
-hide_when_typing = false
-
-
-
-
+hide_when_typing = true
+bindings = [
+{ mouse = "Middle", mods = "None", action = "PasteSelection" },
+]
 
 [keyboard]
 bindings = [
-  # Paste با Ctrl+V
-  { key = "v", mods = "Control", action = "Paste" },
-
-  # Copy با Ctrl+C
-  { key = "c", mods = "Control", action = "Copy" },
-
-  # Clear selection با Ctrl+X
-  { key = "x", mods = "Control", action = "ClearSelection" },
+{ key = "Paste", mods = "None", action = "Paste" },
+{ key = "Copy", mods = "None", action = "Copy" },
+{ key = "L", mods = "Control", action = "ClearLogNotice" },
+{ key = "L", mods = "Control", mode = "~Vi", chars = "\f" },
+{ key = "PageUp", mods = "Shift", mode = "~Alt", action = "ScrollPageUp" },
+{ key = "PageDown", mods = "Shift", mode = "~Alt", action = "ScrollPageDown" },
+{ key = "Home", mods = "Shift", mode = "~Alt", action = "ScrollToTop" },
+{ key = "End", mods = "Shift", mode = "~Alt", action = "ScrollToBottom" },
+  #{ key = "C", mods = "Control", action = "Copy" },
+{ key = "V", mods = "Control", action = "Paste" },
+{ key = "V", mods = "Control|Shift", action = "Paste" },
+{ key = "C", mods = "Control|Shift", mode = "~Vi", chars = "\u0003" },
+{ key = "F", mods = "Control|Shift", action = "SearchForward" },
+{ key = "B", mods = "Control|Shift", action = "SearchBackward" },
+{ key = "C", mods = "Control|Shift", mode = "Vi", action = "ClearSelection" },
+{ key = "Key0", mods = "Control", action = "ResetFontSize" },
 ]
- 
