@@ -1,0 +1,95 @@
+# ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+# ┃           F S O C I E T Y               ┃
+# ┃          Midnight Hacker                ┃
+# ┃           Hello, friend.                ┃
+# ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+[colors]
+draw_bold_text_with_bright_colors = true
+transparent_background_colors = false
+
+# ─── Primary ───────────────────────────────
+
+[colors.primary]
+background = "#08090D"
+foreground = "#D8DEE9"
+dim_foreground = "#8892A6"
+bright_foreground = "#FFFFFF"
+
+# ─── Cursor ────────────────────────────────
+
+[colors.cursor]
+text = "#08090D"
+cursor = "#FF3344"
+
+[colors.vi_mode_cursor]
+text = "#08090D"
+cursor = "#39FF88"
+
+# ─── Selection ─────────────────────────────
+
+[colors.selection]
+text = "#FFFFFF"
+background = "#493040"
+
+# ─── Search ────────────────────────────────
+
+[colors.search.matches]
+foreground = "#08090D"
+background = "#FFD166"
+
+[colors.search.focused_match]
+foreground = "#08090D"
+background = "#FF5263"
+
+# ─── Keyboard Hints ────────────────────────
+
+[colors.hints.start]
+foreground = "#08090D"
+background = "#FF5263"
+
+[colors.hints.end]
+foreground = "#08090D"
+background = "#00E5FF"
+
+# ─── Normal Colors ─────────────────────────
+
+[colors.normal]
+black   = "#171A22"
+red     = "#FF3344"
+green   = "#39FF88"
+yellow  = "#FFD166"
+blue    = "#369DFF"
+magenta = "#BD93F9"
+cyan    = "#00D7DF"
+white   = "#D8DEE9"
+
+# ─── Bright Colors ─────────────────────────
+
+[colors.bright]
+black   = "#657088"
+red     = "#FF6677"
+green   = "#69FFAD"
+yellow  = "#FFE69A"
+blue    = "#72BDFF"
+magenta = "#D7AAFF"
+cyan    = "#62F6FF"
+white   = "#FFFFFF"
+
+# ─── Dim Colors ────────────────────────────
+
+[colors.dim]
+black   = "#101218"
+red     = "#B62D40"
+green   = "#249E62"
+yellow  = "#B99A51"
+blue    = "#286BA8"
+magenta = "#8066AD"
+cyan    = "#188B95"
+white   = "#8892A6"
+
+# ─── Footer ────────────────────────────────
+
+[colors.footer_bar]
+foreground = "#D8DEE9"
+background = "#1A1D29"
