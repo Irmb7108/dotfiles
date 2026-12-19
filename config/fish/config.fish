@@ -148,24 +148,28 @@ function gcb
     end
     git clone --branch $branch $repo_link $dir_name
 end
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# IR-MB // GITHUB MANAGER
+# RED PROTOCOL EDITION
+# V2.0.0
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 # GitHub Authentication
-# IR-MB // RED PROTOCOL
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Authentication managed by GitHub CLI (gh)
+# No hardcoded access tokens
 
 set -gx GITHUB_USER Irmb7108
 
-# Authentication managed by GitHub CLI (gh)
-# No hardcoded access tokens
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# IR-MB // GitHub Remote Manager
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Remote Manager
+# Usage: git-link <repository-name>
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function git-link --description "Connect local Git repository to GitHub"
+function git-link --description "Connect local repository to GitHub"
 
     if test (count $argv) -ne 1
         set_color yellow
-        echo "Usage: git-link <repo-name>"
+        echo "Usage: git-link <repository-name>"
         set_color normal
         return 1
     end
@@ -187,7 +191,9 @@ function git-link --description "Connect local Git repository to GitHub"
     set -l repo (string replace -r '\.git$' '' -- "$argv[1]")
 
     if not string match -qr '^[A-Za-z0-9_.-]+$' -- "$repo"
+        set_color red
         echo "✘ Invalid repository name."
+        set_color normal
         return 1
     end
 
@@ -199,11 +205,11 @@ function git-link --description "Connect local Git repository to GitHub"
         echo "⚠ Remote origin already exists."
         set_color normal
 
-        read -P "  Replace origin? [y/N]: " answer
+        read -P "Replace origin? [y/N]: " answer
 
         if not string match -qr '^[Yy]$' -- "$answer"
             echo "Operation cancelled."
-            return 0
+            return 1
         end
 
         git remote set-url origin "$url"
@@ -218,53 +224,497 @@ function git-link --description "Connect local Git repository to GitHub"
 
     set_color green
     echo "✔ GitHub remote configured successfully."
+
     set_color cyan
     echo "  $url"
+
     set_color normal
 
-    endfunction gpush
-    git add .
-    set -l msg update
-    if test (count $argv) -gt 0
-        set msg "$argv"
-    end
-    git commit -m "$msg"
-    git push -u origin (git branch --show-current)
 end
 
-function ginit
-    if test (count $argv) -eq 0
-        echo "Usage: ginit <repo-name> [commit-message]"
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Quick Push
+# Usage: gpush "Commit message"
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gpush --description "Commit and push changes to GitHub"
+
+    if not git rev-parse --git-dir >/dev/null 2>&1
+        set_color red
+        echo "✘ Not a Git repository."
+        set_color normal
         return 1
     end
 
-    set -l repo $argv[1]
-    set -l msg "Initial commit"
-    if test (count $argv) -ge 2
-        set msg $argv[2..-1]
+    if not git remote | grep -qx origin
+        set_color red
+        echo "✘ Remote origin not configured."
+        echo "Use: git-link <repository-name>"
+        set_color normal
+        return 1
     end
 
-    git init
-    git branch -M main
-    git remote remove origin 2>/dev/null
-    git remote add origin "https://github.com/Irmb7108/$repo.git"
+    set -l branch (git branch --show-current)
+
+    if test -z "$branch"
+        set_color red
+        echo "✘ No active branch."
+        set_color normal
+        return 1
+    end
+
+    set -l msg update
+
+    if test (count $argv) -gt 0
+        set msg (string join " " -- $argv)
+    end
+
+    echo
+
+    set_color cyan
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "       IR-MB // GITHUB PUSH"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    set_color normal
+
+    echo
+    echo "Branch: $branch"
+    echo "Commit: $msg"
+    echo
+
+    git status --short
+
+    echo
+
+    read -P "Stage and push changes? [y/N]: " answer
+
+    if not string match -qr '^[Yy]$' -- "$answer"
+        echo "Operation cancelled."
+        return 0
+    end
+
     git add .
-    git commit -m "$msg"
-    git push -u origin main
-end
-function gh-folder
-    set url $argv[1]
-    set dest $argv[2]
+    or return 1
 
-    set clean_path (string replace -r '^https?://github.com/' '' $url | string replace -r '/tree/[^/]+/' '/')
+    if not git diff --cached --quiet
 
-    # اگر مقصد وارد نشد، نام آخرین پوشه گیت‌هاب را به عنوان مقصد در نظر بگیر
-    if test -z "$dest"
-        set dest (basename $clean_path)
+        git commit -m "$msg"
+        or return 1
+
+    else
+
+        set_color yellow
+        echo "No new changes to commit."
+        set_color normal
+
     end
 
-    npx degit $clean_path $dest --force
+    git push -u origin "$branch"
+    or return 1
+
+    echo
+
+    set_color green
+    echo "✔ Changes pushed successfully."
+    set_color normal
+
 end
 
-# opencode
-fish_add_path /home/ir-mb/.opencode/bin
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Initialize
+# Usage: ginit <repo-name> "Initial commit"
+# Requires an existing GitHub repository
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function ginit --description "Initialize and push a local Git repository"
+
+    if test (count $argv) -eq 0
+        set_color yellow
+        echo "Usage: ginit <repository-name> [commit-message]"
+        set_color normal
+        return 1
+    end
+
+    set -l repo "$argv[1]"
+    set -l msg "Initial commit"
+
+    if not string match -qr '^[A-Za-z0-9_.-]+$' -- "$repo"
+        set_color red
+        echo "✘ Invalid repository name."
+        set_color normal
+        return 1
+    end
+
+    if test (count $argv) -ge 2
+        set msg (string join " " -- $argv[2..-1])
+    end
+
+    if not git rev-parse --git-dir >/dev/null 2>&1
+
+        git init -b main
+        or return 1
+
+    end
+
+    set -l root (git rev-parse --show-toplevel)
+
+    if test (realpath "$PWD") != (realpath "$root")
+        set_color red
+        echo "✘ Run this command from the repository root."
+        set_color normal
+        return 1
+    end
+
+    git-link "$repo"
+    or return 1
+
+    gpush "$msg"
+    or return 1
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Repository Creator
+# Usage: gcreate <repository-name>
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gcreate --description "Create a new GitHub repository"
+
+    if test (count $argv) -ne 1
+        set_color yellow
+        echo "Usage: gcreate <repository-name>"
+        set_color normal
+        return 1
+    end
+
+    if not type -q gh
+        set_color red
+        echo "✘ GitHub CLI is not installed."
+        set_color normal
+        return 1
+    end
+
+    set -l repo "$argv[1]"
+
+    if not string match -qr '^[A-Za-z0-9_.-]+$' -- "$repo"
+        set_color red
+        echo "✘ Invalid repository name."
+        set_color normal
+        return 1
+    end
+
+    set -l account (gh api user --jq '.login')
+
+    if test "$account" != "$GITHUB_USER"
+        set_color red
+        echo "✘ GitHub authentication or account mismatch."
+        echo "Expected: $GITHUB_USER"
+        set_color normal
+        return 1
+    end
+
+    if not git rev-parse --git-dir >/dev/null 2>&1
+
+        git init -b main
+        or return 1
+
+    end
+
+    set -l root (git rev-parse --show-toplevel)
+
+    if test (realpath "$PWD") != (realpath "$root")
+        set_color red
+        echo "✘ Run this command from the repository root."
+        set_color normal
+        return 1
+    end
+
+    if git remote | grep -qx origin
+        set_color yellow
+        echo "⚠ Remote origin already exists."
+        echo "Use git remote -v to inspect it."
+        set_color normal
+        return 1
+    end
+
+    echo
+
+    set_color cyan
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "       IR-MB // CREATE REPOSITORY"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    set_color normal
+
+    echo
+    echo "Account    : $GITHUB_USER"
+    echo "Repository : $repo"
+    echo "Directory  : $PWD"
+    echo
+
+    read -P "Repository description: " description
+
+    read -P "Public repository? [y/N]: " public
+
+    set -l visibility --private
+
+    if string match -qr '^[Yy]$' -- "$public"
+        set visibility --public
+    end
+
+    echo
+    echo "Visibility: $visibility"
+
+    read -P "Create repository? [y/N]: " answer
+
+    if not string match -qr '^[Yy]$' -- "$answer"
+        echo "Operation cancelled."
+        return 0
+    end
+
+    gh repo create "$GITHUB_USER/$repo" \
+        $visibility \
+        --source=. \
+        --remote=origin \
+        --description "$description"
+
+    or return 1
+
+    echo
+
+    set_color green
+    echo "✔ Repository created successfully."
+    set_color cyan
+    echo "https://github.com/$GITHUB_USER/$repo"
+    set_color normal
+
+    echo
+    echo "Next: gpush \"Initial commit\""
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Status
+# Usage: gstatus
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gstatus --description "Show Git repository information"
+
+    if not git rev-parse --git-dir >/dev/null 2>&1
+        set_color red
+        echo "✘ Not a Git repository."
+        set_color normal
+        return 1
+    end
+
+    echo
+
+    set_color cyan
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "       IR-MB // GIT STATUS"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    set_color normal
+
+    echo
+    echo "User      : $GITHUB_USER"
+    echo "Directory : "(git rev-parse --show-toplevel)
+    echo "Branch    : "(git branch --show-current)
+    echo
+
+    set_color yellow
+    echo "Remote:"
+    set_color normal
+
+    git remote -v
+
+    echo
+
+    set_color yellow
+    echo "Changes:"
+    set_color normal
+
+    git status --short
+
+    echo
+
+    set_color yellow
+    echo "Recent commits:"
+    set_color normal
+
+    if git rev-parse --verify HEAD >/dev/null 2>&1
+        git log --oneline -5
+    else
+        echo "No commits yet."
+    end
+
+    echo
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Open Repository
+# Usage: gopen
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gopen --description "Open GitHub repository in browser"
+
+    gh repo view --web
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Pull
+# Usage: gpull
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gpull --description "Pull latest changes safely"
+
+    set -l branch (git branch --show-current)
+
+    if test -z "$branch"
+        echo "✘ No active branch."
+        return 1
+    end
+
+    git pull --ff-only origin "$branch"
+    or return 1
+
+    set_color green
+    echo "✔ Repository updated successfully."
+    set_color normal
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Release Viewer
+# Usage: greleases
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function greleases --description "Show GitHub releases"
+
+    gh release list
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Folder Downloader
+# Usage: gh-folder <url> [destination]
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function gh-folder --description "Download a GitHub directory"
+
+    if test (count $argv) -lt 1
+        echo "Usage: gh-folder <url> [destination]"
+        return 1
+    end
+
+    set -l url "$argv[1]"
+
+    set -l clean_path (
+        string replace -r '^https?://github.com/' '' -- "$url" |
+        string replace -r '/tree/[^/]+/' '/'
+    )
+
+    set -l dest
+
+    if test (count $argv) -ge 2
+        set dest "$argv[2]"
+    else
+        set dest (basename "$clean_path")
+    end
+
+    if test -e "$dest"
+        echo "✘ Destination already exists: $dest"
+        return 1
+    end
+
+    npx degit "$clean_path" "$dest"
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# GitHub Manager Help
+# Usage: ghelp
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function ghelp --description "IR-MB GitHub Manager help"
+
+    echo
+
+    set_color cyan
+
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "       IR-MB // GITHUB MANAGER"
+    echo "       RED PROTOCOL EDITION"
+    echo "       V2.0.0"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+    set_color normal
+
+    echo
+
+    set_color green
+    echo "  ACCOUNT"
+    set_color normal
+
+    echo "  $GITHUB_USER"
+
+    echo
+
+    set_color green
+    echo "  REPOSITORY"
+    set_color normal
+
+    echo "  gcreate <name>       Create repository"
+    echo "  ginit <name>         Initialize and push"
+    echo "  git-link <name>      Connect remote"
+    echo "  gstatus              Repository status"
+    echo "  gopen                Open in browser"
+
+    echo
+
+    set_color green
+    echo "  WORKFLOW"
+    set_color normal
+
+    echo "  gpush <message>      Commit and push"
+    echo "  gpull                Pull latest changes"
+    echo "  greleases            List releases"
+
+    echo
+
+    set_color green
+    echo "  DOWNLOAD"
+    set_color normal
+
+    echo "  clone <url>          Clone repository"
+    echo "  gcb                  Clone branch"
+    echo "  gh-folder <url>      Download directory"
+
+    echo
+
+    set_color green
+    echo "  SYSTEM"
+    set_color normal
+
+    echo "  ghelp                Show this menu"
+    echo "  gh auth status       Authentication status"
+
+    echo
+
+    set_color cyan
+
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "              Hello, friend."
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+    set_color normal
+
+    echo
+
+end
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# OpenCode
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+fish_add_path "$HOME/.opencode/bin"
