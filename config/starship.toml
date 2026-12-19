@@ -1,83 +1,211 @@
-## ░█▀▀░▀█▀░█▀█░█▀▄░█▀▀░█░█░▀█▀░█▀█
-## ░▀▀█░░█░░█▀█░█▀▄░▀▀█░█▀█░░█░░█▀▀
-## ░▀▀▀░░▀░░▀░▀░▀░▀░▀▀▀░▀░▀░▀▀▀░▀░░
+# ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+# ┃       IRMB // FSOCIETY V2           ┃
+# ┃          Hello, friend.             ┃
+# ┃         Arch Linux Edition          ┃
+# ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-# Setups
-format="$sudo$directory$git_branch$character"
-right_format = """$git_status"""
 add_newline = true
 
-# Other languages configurations:
-c.disabled = true
-cmake.disabled = true
-haskell.disabled = true
-python.disabled = true
-ruby.disabled = true
-rust.disabled = true
-perl.disabled = true
-package.disabled = true
-lua.disabled = true
-nodejs.disabled = true
-java.disabled = true
-golang.disabled = true
+command_timeout = 800
+scan_timeout = 30
 
-[conda]
-format = ' [$symbol$environment](dimmed green) '
-# ~/.config/starship.toml
+palette = "fsociety"
 
-# [username]
-# show_always = true
-# style_user = "fg:#f38ba8 bg:"
-# style_root = "fg:#a6e3a1 bg:"
-# format = '[$user]($style)' # $user
+format = """
+[╭─](dimmed)\
+$os\
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$golang\
+$cmd_duration\
+$status\
+$line_break\
+[╰─](dimmed)\
+$character"""
 
-# ~/.config/starship.toml
+#right_format = """$time"""
 
+# ─── Colors ─────────────────────────────
 
-# Prompt symbols 
-[character]
-success_symbol = "[➜](#a6e3a1)"
-error_symbol = "[](#f38ba8)"
-vicmd_symbol = "[](#f9e2af)"
+[palettes.fsociety]
+
+red = "#FF3344"
+green = "#39FF88"
+blue = "#369DFF"
+cyan = "#00E5FF"
+purple = "#BD93F9"
+yellow = "#FFD166"
+orange = "#FF904D"
+white = "#D8DEE9"
+grey = "#68758B"
+dark = "#151821"
+
+# ─── Operating System ───────────────────
+
+[os]
+disabled = false
+style = "bold blue"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Arch = ""
+Linux = ""
+
+# ─── Username ───────────────────────────
+
+[username]
+show_always = true
+
+style_user = "bold red"
+style_root = "bold yellow"
+
+format = "[$user]($style)"
+
+# ─── Hostname ───────────────────────────
+
+[hostname]
+ssh_only = false
+style = "white"
+
+format = "[@](grey)[$hostname]($style) "
+
+# ─── Directory ──────────────────────────
 
 [directory]
-format = "[ ](bg: fg:#ECD3A0)[$path](bg: fg:#BBC3DF bold)[$read_only](fg:red) []($style)"
-style = "bg:none fg:"
-read_only = " "
-read_only_style = "fg:red"
+
+style = "bold cyan"
+read_only = " "
+read_only_style = "red"
+
 truncation_length = 3
-truncate_to_repo=false
+truncation_symbol = "…/"
+
+truncate_to_repo = false
+
+home_symbol = "~"
+
+format = "[  ](blue)[$path]($style)[$read_only]($read_only_style) "
+
+[directory.substitutions]
+
+"Documents" = "󰈙 Documents"
+"Downloads" = " Downloads"
+"Music" = " Music"
+"Pictures" = " Pictures"
+"Videos" = " Videos"
+"Desktop" = " Desktop"
+"Projects" = " Projects"
+".config" = " .config"
+
+# ─── Git ────────────────────────────────
 
 [git_branch]
-format = "[]($style)[[ ](bg:#24263a fg:#A2DD9D bold)$branch](bg:#24263a fg:#86AAEC)[ ]($style)"
-style = "bg:none fg:#24263a"
+
+symbol = " "
+style = "bold purple"
+
+format = "[$symbol$branch]($style) "
+
+truncation_length = 22
 
 [git_status]
-# $all status$ahead_behind
-format = "[]($style)[$all_status$ahead_behind](bg:#24263a fg:#b4befe)[ ]($style)"
-style = "bg:none fg:#24263a"
-conflicted = "="
-ahead =	"⇡${count}"
+
+style = "bold red"
+
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+conflicted = "≠"
+ahead = "⇡${count}"
 behind = "⇣${count}"
-diverged = "⇕⇡${ahead_count}⇣${behind_count}"
-up_to_date = ""
+diverged = "⇕"
 untracked = "?${count}"
-stashed = ""
+stashed = "*${count}"
 modified = "!${count}"
 staged = "+${count}"
 renamed = "»${count}"
-deleted = "${count}"
+deleted = "✘${count}"
+
+# ─── Python ─────────────────────────────
+
+[python]
+
+symbol = " "
+style = "yellow"
+
+format = '[$symbol$version( $virtualenv)]($style) '
+
+# ─── NodeJS ─────────────────────────────
+
+[nodejs]
+
+symbol = " "
+style = "green"
+
+format = '[$symbol$version]($style) '
+
+# ─── Rust ───────────────────────────────
+
+[rust]
+
+symbol = " "
+style = "orange"
+
+format = '[$symbol$version]($style) '
+
+# ─── Golang ─────────────────────────────
+
+[golang]
+
+symbol = " "
+style = "cyan"
+
+format = '[$symbol$version]($style) '
+
+# ─── Command Duration ───────────────────
 
 [cmd_duration]
-min_time = 1
-# duration & style 
-format = "[]($style)[[神](bg:#24263a fg:#eba0ac bold)$duration](bg:#24263a fg:#BBC3DF)[ ]($style)"
+
+min_time = 2000
+show_milliseconds = false
+
+style = "yellow"
+
+format = "[  $duration]($style) "
+
+# ─── Exit Status ────────────────────────
+
+[status]
+
 disabled = false
-style = "bg:none fg:#24263a"
-[directory.substitutions]
-#"~" = " ~"
-"Documents" = " "
-"Downloads" = " "
-"Music" = "🎜 "
-"Pictures" = " "
-"Videos" = " "
+
+symbol = "✘ "
+style = "bold red"
+
+format = "[$symbol$status]($style) "
+
+# ─── Clock ──────────────────────────────
+
+[time]
+
+disabled = false
+
+time_format = "%H:%M"
+
+style = "grey"
+
+format = "[ $time]($style)"
+
+# ─── Prompt Character ───────────────────
+
+[character]
+
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+
+vimcmd_symbol = "[❮](bold purple)"
