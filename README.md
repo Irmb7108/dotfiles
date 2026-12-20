@@ -5,6 +5,10 @@
 <br>
 <br>
 
+[![English](https://img.shields.io/badge/English-FF3344?style=for-the-badge&logo=github&logoColor=white)](README.md)
+[![Persian](https://img.shields.io/badge/فارسی-060F16?style=for-the-badge&logo=github&logoColor=white)](README.fa.md)
+
+<br>
 # IR-MB // DOTFILES
 
 ### 🔴 RED PROTOCOL
