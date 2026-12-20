@@ -3,9 +3,6 @@
 <img src="assets/logo-minimal.svg" alt="IR-MB Dotfiles" width="360">
 
 <br>
-
-*Personal Arch Linux dotfiles for KDE Plasma 6 and Wayland.*
-
 <br>
 
 # IR-MB // DOTFILES
