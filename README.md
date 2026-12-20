@@ -9,12 +9,6 @@
 
 <p align="center">
 
-**Personal Arch Linux dotfiles for KDE Plasma 6 and Wayland.**
-
-*Built for freedom. Customized for everyday life.*
-
-<br>
-
 # IR-MB // DOTFILES
 
 ### 🔴 RED PROTOCOL
