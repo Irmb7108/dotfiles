@@ -5,67 +5,50 @@
 <br>
 <br>
 
-[![English](https://img.shields.io/badge/English-FF3344?style=for-the-badge&logo=github&logoColor=white)](README.md)
-[![Persian](https://img.shields.io/badge/فارسی-060F16?style=for-the-badge&logo=github&logoColor=white)](README.fa.md)
+<a href="./README.md"><img src="https://img.shields.io/badge/English-FF3344?style=for-the-badge&logo=github&logoColor=white" alt="English"></a>
+<a href="./README.fa.md"><img src="https://img.shields.io/badge/فارسی-060F16?style=for-the-badge&logo=github&logoColor=white" alt="فارسی"></a>
 
 <br>
-# IR-MB // DOTFILES
-
-### 🔴 RED PROTOCOL
-
-**A personal Arch Linux environment built around KDE Plasma, Wayland and the terminal.**
-
-*Hello, friend.*
-
 <br>
 
-[![Arch Linux](https://img.shields.io/badge/Arch_Linux-060F16?style=for-the-badge&logo=archlinux&logoColor=1793D1)](https://archlinux.org/)
-[![KDE Plasma](https://img.shields.io/badge/KDE_Plasma_6-060F16?style=for-the-badge&logo=kde&logoColor=25D8DF)](https://kde.org/plasma-desktop/)
-[![Wayland](https://img.shields.io/badge/Wayland-060F16?style=for-the-badge&logo=wayland&logoColor=FFB773)](https://wayland.freedesktop.org/)
-[![Fish](https://img.shields.io/badge/Fish_Shell-060F16?style=for-the-badge&logo=fishshell&logoColor=39E6A1)](https://fishshell.com/)
-[![Neovim](https://img.shields.io/badge/Neovim-060F16?style=for-the-badge&logo=neovim&logoColor=39E6A1)](https://neovim.io/)
-[![Bash](https://img.shields.io/badge/RiceInstaller-060F16?style=for-the-badge&logo=gnubash&logoColor=FF3344)](RiceInstaller)
+<h1>IR-MB // DOTFILES</h1>
+
+<h3>🔴 RED PROTOCOL</h3>
+
+<p><b>A personal Arch Linux environment built around KDE Plasma, Wayland and the terminal.</b></p>
+
+<p><i>Hello, friend.</i></p>
 
 <br>
 
-![GitHub Stars](https://img.shields.io/github/stars/Irmb7108/dotfiles?style=flat-square&color=25D8DF&labelColor=0B1920)
-![GitHub Forks](https://img.shields.io/github/forks/Irmb7108/dotfiles?style=flat-square&color=39E6A1&labelColor=0B1920)
-![Last Commit](https://img.shields.io/github/last-commit/Irmb7108/dotfiles?style=flat-square&color=FF3344&labelColor=0B1920)
-![Repository Size](https://img.shields.io/github/repo-size/Irmb7108/dotfiles?style=flat-square&color=FFB773&labelColor=0B1920)
+<a href="https://archlinux.org/"><img src="https://img.shields.io/badge/Arch_Linux-060F16?style=for-the-badge&logo=archlinux&logoColor=1793D1" alt="Arch Linux"></a>
+<a href="https://kde.org/plasma-desktop/"><img src="https://img.shields.io/badge/KDE_Plasma_6-060F16?style=for-the-badge&logo=kde&logoColor=25D8DF" alt="KDE Plasma"></a>
+<a href="https://wayland.freedesktop.org/"><img src="https://img.shields.io/badge/Wayland-060F16?style=for-the-badge&logo=wayland&logoColor=FFB773" alt="Wayland"></a>
+<a href="https://fishshell.com/"><img src="https://img.shields.io/badge/Fish_Shell-060F16?style=for-the-badge&logo=fishshell&logoColor=39E6A1" alt="Fish Shell"></a>
+<a href="https://neovim.io/"><img src="https://img.shields.io/badge/Neovim-060F16?style=for-the-badge&logo=neovim&logoColor=39E6A1" alt="Neovim"></a>
+<a href="./RiceInstaller"><img src="https://img.shields.io/badge/RiceInstaller-060F16?style=for-the-badge&logo=gnubash&logoColor=FF3344" alt="RiceInstaller"></a>
 
 <br>
+<br>
 
-[Overview](#overview) •
-[Environment](#desktop-environment) •
-[Features](#features) •
-[RiceInstaller](#riceinstaller) •
-[Installation](#installation) •
-[Projects](#ir-mb-ecosystem)
+<img src="https://img.shields.io/github/stars/Irmb7108/dotfiles?style=flat-square&color=25D8DF&labelColor=0B1920" alt="Stars">
+<img src="https://img.shields.io/github/forks/Irmb7108/dotfiles?style=flat-square&color=39E6A1&labelColor=0B1920" alt="Forks">
+<img src="https://img.shields.io/github/last-commit/Irmb7108/dotfiles?style=flat-square&color=FF3344&labelColor=0B1920" alt="Last Commit">
+<img src="https://img.shields.io/github/repo-size/Irmb7108/dotfiles?style=flat-square&color=FFB773&labelColor=0B1920" alt="Repository Size">
+
+<br>
+<br>
+
+<a href="#overview">Overview</a> •
+<a href="#desktop-environment">Environment</a> •
+<a href="#features">Features</a> •
+<a href="#riceinstaller">RiceInstaller</a> •
+<a href="#installation">Installation</a> •
+<a href="#ir-mb-ecosystem">Projects</a>
 
 </div>
 
 ---
-
-## Overview
-
-Welcome to my personal Arch Linux dotfiles.
-
-This repository contains configuration files, customization resources and
-a Bash-based post-installation tool called **RiceInstaller**.
-
-The goal is to make rebuilding my Linux environment easier after a fresh
-installation while keeping my favorite applications, terminal workflow,
-keyboard preferences and visual identity consistent.
-
-My current desktop is built around **KDE Plasma 6 on Wayland**, combined
-with a customized terminal environment and a dark aesthetic inspired by
-Mr. Robot and FSociety.
-
-The visual identity of this setup is called **RED PROTOCOL**.
-
-> A personal workspace built for everyday use, customization and the
-> freedom to make Linux feel like home.
-
 ---
 
 ## Desktop Environment
