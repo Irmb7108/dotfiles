@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="512">
+  <img src="assets/logo.svg" width="900">
 </p>
 
 <h1 align="center">IR-MB' Dotfiles</h1>
@@ -8,6 +8,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Irmb7108/dotfiles"><img src="https://img.shields.io/github/stars/Irmb7108/dotfiles?style=social" alt="GitHub Stars"></a>
+  <a href="https://github.com/Irmb7108/dotfiles/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Irmb7108/dotfiles" alt="License"></a>
 
 # IR-MB // DOTFILES
 
