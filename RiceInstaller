@@ -1,313 +1,1291 @@
 #!/usr/bin/env bash
-# Script to install dotfiles & personal environment
-# Author: IR-MB
-# URL: https://github.com/Irmb7108/dotfiles
 
-# Check Arguments for Test Mode
-if [[ "$1" == "--test" || "$1" == "--dry-run" || "$DRY_RUN" == "1" ]]; then
+# ============================================================
+# IR-MB // RiceInstaller
+# Arch Linux Personal Environment Installer
+# Author: IR-MB
+# Repository: https://github.com/Irmb7108/dotfiles
+# ============================================================
+
+set -uo pipefail
+
+# ------------------------------------------------------------
+# Arguments
+# ------------------------------------------------------------
+
+DRY_RUN="${DRY_RUN:-0}"
+
+case "$DRY_RUN" in
+0 | 1) ;;
+*)
+  printf 'Invalid DRY_RUN value.\n' >&2
+  exit 2
+  ;;
+esac
+
+for arg in "$@"; do
+  case "$arg" in
+  --test | --dry-run)
     DRY_RUN=1
-else
-    DRY_RUN=0
+    ;;
+  --help | -h)
+    printf 'Usage: %s [--dry-run | --test | --help]\n' "$0"
+    exit 0
+    ;;
+  *)
+    printf 'Unknown argument: %s\n' "$arg" >&2
+    exit 2
+    ;;
+  esac
+done
+
+# ------------------------------------------------------------
+# Safety checks
+# ------------------------------------------------------------
+
+if ((EUID == 0)); then
+  printf 'ERROR: Do not run this installer as root.\n' >&2
+  exit 1
 fi
 
-# Colors & Formatting
-CRE=$(tput setaf 1)
-CGR=$(tput setaf 2)
-CYE=$(tput setaf 3)
-CBL=$(tput setaf 4)
-CMG=$(tput setaf 5)
-CCY=$(tput setaf 6)
-BLD=$(tput bold)
-CNC=$(tput sgr0)
+if [[ ! -f /etc/arch-release ]]; then
+  printf 'ERROR: This installer requires Arch Linux.\n' >&2
+  exit 1
+fi
 
+if [[ -z "${HOME:-}" || "$HOME" == "/" || ! -d "$HOME" ]]; then
+  printf 'ERROR: Invalid HOME directory.\n' >&2
+  exit 1
+fi
+
+if [[ ! -t 0 ]]; then
+  printf 'ERROR: Run this installer from an interactive terminal.\n' >&2
+  exit 1
+fi
+
+# ------------------------------------------------------------
+# Colors
+# ------------------------------------------------------------
+
+CRE=""
+CGR=""
+CYE=""
+CBL=""
+CMG=""
+CCY=""
+BLD=""
+CNC=""
+
+if [[ -t 1 && "${TERM:-dumb}" != "dumb" ]] &&
+  command -v tput >/dev/null 2>&1; then
+
+  CRE=$(tput setaf 1 2>/dev/null || :)
+  CGR=$(tput setaf 2 2>/dev/null || :)
+  CYE=$(tput setaf 3 2>/dev/null || :)
+  CBL=$(tput setaf 4 2>/dev/null || :)
+  CMG=$(tput setaf 5 2>/dev/null || :)
+  CCY=$(tput setaf 6 2>/dev/null || :)
+  BLD=$(tput bold 2>/dev/null || :)
+  CNC=$(tput sgr0 2>/dev/null || :)
+fi
+
+# ------------------------------------------------------------
 # Paths
-BACKUP_FOLDER="$HOME/.RiceBackup/$(date +%Y%m%d-%H%M%S)"
+# ------------------------------------------------------------
+
 LOG_FILE="$HOME/dotfiles_install.log"
+WORKDIR=""
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+BIN_HOME="$HOME/.local/bin"
+APP_HOME="$HOME/Applications"
+DESKTOP_HOME="$DATA_HOME/applications"
+FONT_HOME="$DATA_HOME/fonts"
+
+DOTFILES_URL="https://github.com/Irmb7108/dotfiles.git"
+YTDL_URL="https://github.com/Irmb7108/ytdl-gui.git"
+
+FONT_URL="https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized.git"
+
+declare -a FAILED_PACKAGES=()
+declare -a FAILED_STEPS=()
+declare -a SKIPPED_STEPS=()
+
+YAY_AVAILABLE=0
+WG_INSTALLED=0
+
+START_TIME=$SECONDS
+
+# ------------------------------------------------------------
+# Logging
+# ------------------------------------------------------------
 
 log() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S'): $1" >> "$LOG_FILE"
+  if ((DRY_RUN == 0)); then
+    printf '%s: %s\n' \
+      "$(date '+%Y-%m-%d %H:%M:%S')" \
+      "$*" >>"$LOG_FILE"
+  fi
 }
 
-msg_info()    { echo -e "  ${CBL}ℹ${CNC}  $*"; log "[INFO] $*"; }
-msg_ok()      { echo -e "  ${CGR}✔${CNC}  $*"; log "[OK] $*"; }
-msg_warn()    { echo -e "  ${CYE}⚠${CNC}  $*"; log "[WARN] $*"; }
-msg_err()     { echo -e "  ${CRE}✖${CNC}  $*"; log "[ERROR] $*"; }
+msg_info() {
+  printf '  %sℹ%s  %s\n' "$CBL" "$CNC" "$*"
+  log "[INFO] $*"
+}
+
+msg_ok() {
+  if ((DRY_RUN)); then
+    printf '  %s[PLAN]%s %s\n' "$CCY" "$CNC" "$*"
+  else
+    printf '  %s✔%s  %s\n' "$CGR" "$CNC" "$*"
+    log "[OK] $*"
+  fi
+}
+
+msg_warn() {
+  printf '  %s⚠%s  %s\n' "$CYE" "$CNC" "$*"
+  log "[WARN] $*"
+}
+
+msg_err() {
+  printf '  %s✖%s  %s\n' "$CRE" "$CNC" "$*" >&2
+  log "[ERROR] $*"
+}
+
+fail_step() {
+  FAILED_STEPS+=("$*")
+  msg_err "$*"
+}
+
+skip_step() {
+  SKIPPED_STEPS+=("$*")
+  msg_warn "$*"
+}
+
+fatal() {
+  msg_err "$*"
+  exit 1
+}
+
+# ------------------------------------------------------------
+# Command runner
+# ------------------------------------------------------------
 
 run_cmd() {
-    if [ "$DRY_RUN" = "1" ]; then
-        echo -e "      ${CYE}[DRY-RUN]${CNC} $*"
-        log "[DRY-RUN] $*"
-        return 0
-    else
-        "$@"
-    fi
+  if ((DRY_RUN)); then
+    printf '      %s[DRY-RUN]%s ' "$CYE" "$CNC"
+    printf '%q ' "$@"
+    printf '\n'
+    return 0
+  fi
+
+  "$@"
 }
 
+# ------------------------------------------------------------
+# Cleanup
+# ------------------------------------------------------------
+
+cleanup() {
+  if ((DRY_RUN)); then
+    return 0
+  fi
+
+  if [[ -n "$WORKDIR" &&
+    "$WORKDIR" == /tmp/irmb-rice.* &&
+    -d "$WORKDIR" ]]; then
+    rm -rf -- "$WORKDIR"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# ------------------------------------------------------------
+# Confirmation
+# ------------------------------------------------------------
+
+confirm() {
+  local question="$1"
+  local default="${2:-N}"
+  local answer
+  local options
+
+  if [[ "$default" == "Y" ]]; then
+    options="[Y/n]"
+  else
+    options="[y/N]"
+  fi
+
+  while true; do
+    if ! read -rp \
+      "  ${CBL}➜ ${question} ${options}: ${CNC}" answer; then
+      printf '\n'
+      exit 1
+    fi
+
+    if [[ -z "$answer" ]]; then
+      answer="$default"
+    fi
+
+    case "${answer,,}" in
+    y | yes)
+      return 0
+      ;;
+    n | no)
+      return 1
+      ;;
+    *)
+      msg_warn "Please enter y or n."
+      ;;
+    esac
+  done
+}
+
+# ------------------------------------------------------------
+# Banner
+# ------------------------------------------------------------
+
 banner() {
-    echo -e "\n\033[1;32m
+  printf '\n%s' "$CGR"
+
+  cat <<'EOF'
             ██╗██████╗       ███╗   ███╗██████╗
             ██║██╔══██╗      ████╗ ████║██╔══██╗
             ██║██████╔╝█████╗██╔████╔██║██████╔╝
             ██║██╔══██╗╚════╝██║╚██╔╝██║██╔══██╗
             ██║██║  ██║      ██║ ╚═╝ ██║██████╔╝
             ╚═╝╚═╝  ╚═╝      ╚═╝     ╚═╝╚═════╝
-          \033[0m               Author: IR-MB
-                    https://github.com/Irmb7108/dotfiles\n"
-    if [ "$DRY_RUN" = "1" ]; then
-        echo -e "  ${CYE}╔═════════════════════════════════════════════════════════╗${CNC}"
-        echo -e "  ${CYE}║   ⚙  MODE: SIMULATION / DRY RUN (SAFE PREVIEW)         ║${CNC}"
-        echo -e "  ${CYE}╚═════════════════════════════════════════════════════════╝${CNC}\n"
-    fi
+EOF
+
+  printf '%s' "$CNC"
+  printf '                       Author: IR-MB\n'
+  printf '              https://github.com/Irmb7108/dotfiles\n\n'
+
+  if ((DRY_RUN)); then
+    printf '%s' "$CYE"
+    printf '  ╔══════════════════════════════════════════════════════╗\n'
+    printf '  ║       MODE: SIMULATION / DRY RUN (SAFE PREVIEW)      ║\n'
+    printf '  ╚══════════════════════════════════════════════════════╝\n'
+    printf '%s\n' "$CNC"
+  fi
 }
 
 section() {
-    local title="${1:?}"
-    echo -e "\n${CCY}╭─────────────────────────────────────────────────────────────╮${CNC}"
-    echo -e "${CCY}│${CNC}  ${BLD}${title}${CNC}"
-    echo -e "${CCY}╰─────────────────────────────────────────────────────────────╯${CNC}"
-    log "=== Phase: $title ==="
+  local title="$1"
+
+  printf '\n%s' "$CCY"
+  printf '╭─────────────────────────────────────────────────────────────╮\n'
+  printf '│%s  %s%s%s\n' "$CNC" "$BLD" "$title" "$CNC"
+  printf '%s' "$CCY"
+  printf '╰─────────────────────────────────────────────────────────────╯\n'
+  printf '%s' "$CNC"
+
+  log "=== Phase: $title ==="
 }
 
-# Check if running as root
-if [ "$(id -u)" = 0 ]; then
-    msg_err "This script MUST NOT be run as root user."
-    exit 1
+# ------------------------------------------------------------
+# Safe file deployment
+# ------------------------------------------------------------
+
+deploy_file() {
+  local source="$1"
+  local target="$2"
+
+  if ((DRY_RUN)); then
+    msg_info "Would install: $target"
+    return 0
+  fi
+
+  if [[ ! -f "$source" || -L "$source" ]]; then
+    msg_warn "Missing or unsupported source: $source"
+    return 1
+  fi
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    msg_info "Preserved existing file: $target"
+    return 0
+  fi
+
+  mkdir -p -- "$(dirname "$target")" || return 1
+  cp --no-clobber -- "$source" "$target" || return 1
+
+  return 0
+}
+
+# ------------------------------------------------------------
+# Download helper
+# ------------------------------------------------------------
+
+download_file() {
+  local url="$1"
+  local output="$2"
+
+  if ((DRY_RUN)); then
+    msg_info "Would download: $url"
+    return 0
+  fi
+
+  curl --fail \
+    --location \
+    --show-error \
+    --retry 3 \
+    --connect-timeout 20 \
+    --proto '=https' \
+    --proto-redir '=https' \
+    --output "$output" \
+    "$url" || return 1
+
+  [[ -s "$output" ]]
+}
+
+# ------------------------------------------------------------
+# Initialize
+# ------------------------------------------------------------
+
+banner
+
+printf '  %sArch Linux Personal Environment Installer%s\n\n' \
+  "$CMG" "$CNC"
+
+printf '  • Install system packages and dependencies\n'
+printf '  • Install personal dotfiles\n'
+printf '  • Configure terminal and shell environment\n'
+printf '  • Install optional applications\n'
+printf '  • Preserve existing configuration files\n'
+printf '  • No Neovim installation\n'
+printf '  • No automatic backups\n\n'
+
+if ! confirm "Do you wish to continue?" "N"; then
+  printf '  Installation cancelled.\n'
+  exit 0
 fi
 
-banner
-echo -e "  ${CMG}This script will backup configs, install packages, personal LazyVim, and setup dotfiles.${CNC}\n"
-while true; do
-    read -rp "  $(echo -e "${CBL}➜ Do you wish to continue? [y/N]: ${CNC}")" yn
-    case $yn in
-        [Yy]* ) break ;;
-        [Nn]* ) exit ;;
-        * ) msg_warn "Please enter 'y' or 'n'" ;;
-    esac
-done
-clear
-banner
+if ((DRY_RUN)); then
+  WORKDIR="/tmp/irmb-rice.DRY-RUN"
+else
+  WORKDIR=$(mktemp -d /tmp/irmb-rice.XXXXXXXX) ||
+    fatal "Unable to create temporary directory."
 
+  if [[ -L "$LOG_FILE" ]]; then
+    fatal "Log file must not be a symbolic link."
+  fi
+
+  touch "$LOG_FILE" ||
+    fatal "Unable to create installation log."
+
+  chmod 600 "$LOG_FILE" ||
+    fatal "Unable to protect installation log."
+fi
+
+log "========== RiceInstaller started =========="
+
+# ------------------------------------------------------------
+# System information
+# ------------------------------------------------------------
+
+section "System Information"
+
+msg_info "User: $(id -un)"
+msg_info "Architecture: $(uname -m)"
+msg_info "Desktop: ${XDG_CURRENT_DESKTOP:-Unknown}"
+msg_info "Session: ${XDG_SESSION_TYPE:-Unknown}"
+msg_info "Shell: ${SHELL:-Unknown}"
+
+if ! command -v pacman >/dev/null 2>&1; then
+  fatal "Pacman was not found."
+fi
+
+if ! command -v sudo >/dev/null 2>&1; then
+  fatal "sudo is required. Configure sudo before installation."
+fi
+
+if [[ "$(uname -m)" != "x86_64" ]]; then
+  fatal "This installer currently supports x86_64 only."
+fi
+
+# ------------------------------------------------------------
 # Update system
+# ------------------------------------------------------------
+
 section "Updating System Packages"
+
 msg_info "Synchronizing repositories and updating Arch Linux..."
-run_cmd sudo pacman -Syu --noconfirm
 
-# Install yay if missing
-if ! command -v yay &> /dev/null; then
-    section "Installing AUR Helper (yay)"
-    msg_info "Installing base-devel and git..."
-    run_cmd sudo pacman -S --needed --noconfirm base-devel git
-    run_cmd git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin
-    run_cmd bash -c "cd /tmp/yay-bin && makepkg -si --noconfirm"
-    run_cmd rm -rf /tmp/yay-bin
-    msg_ok "yay helper installed successfully."
-fi
+run_cmd sudo pacman -Syu ||
+  fatal "System update failed. Installation stopped."
 
-# Packages List
-packages=(
-    base-devel git go firefox zsh neovim psmisc bat man nomacs
-    starship net-tools sublime-text lolcat tmux htop eza gimp key-mon fzf viewnior
-    kitty haruna konsole alacritty rofi fish visual-studio-code-bin nekoray-bin
-    harmonoid-bin tilix spotify tabby-bin discord
-    gedit vlc figlet ipython feh simplescreenrecorder flameshot
-    audacious mpd ncmpcpp atril engrampa freetube-bin tty-clock nodejs npm
-    karing-bin xclip xsel
-    expac ripgrep fd rsync wireless-regdb reflector lm_sensors ps_mem wget curl
+msg_ok "System update phase completed."
+
+# ------------------------------------------------------------
+# Essential dependencies
+# ------------------------------------------------------------
+
+section "Installing Essential Dependencies"
+
+core_packages=(
+  base-devel
+  git
+  curl
+  wget
+  rsync
+  python
+  python-pip
+  python-virtualenv
+  file
+  tar
+  xz
+  fontconfig
+  fish
+  alacritty
 )
 
-section "Installing System Packages"
-msg_info "Fetching and installing dependencies via yay..."
-run_cmd yay -S --needed --noconfirm "${packages[@]}"
-msg_ok "Package installation phase completed."
+run_cmd sudo pacman -S \
+  --needed \
+  --noconfirm \
+  "${core_packages[@]}" ||
+  fatal "Essential dependency installation failed."
 
-# Official Telegram Desktop Installation
-section "Installing Telegram Desktop (Official Binary)"
-msg_info "Downloading latest official release from telegram.org..."
-run_cmd mkdir -p "$HOME/.local/share" "$HOME/.local/bin" "$HOME/.local/share/applications"
-run_cmd wget -q --show-progress -O /tmp/tsetup.tar.xz "https://telegram.org/dl/desktop/linux"
-msg_info "Extracting Telegram to ~/.local/share/Telegram..."
-run_cmd tar -xf /tmp/tsetup.tar.xz -C "$HOME/.local/share/"
-run_cmd ln -sf "$HOME/.local/share/Telegram/Telegram" "$HOME/.local/bin/telegram"
-run_cmd rm -f /tmp/tsetup.tar.xz
+msg_ok "Essential dependencies ready."
 
-msg_info "Creating Desktop Entry for App Launchers..."
-if [ "$DRY_RUN" = "1" ]; then
-    run_cmd echo "Generating ~/.local/share/applications/telegram.desktop"
+# ------------------------------------------------------------
+# Install yay
+# ------------------------------------------------------------
+
+section "Checking AUR Helper"
+
+if command -v yay >/dev/null 2>&1; then
+
+  YAY_AVAILABLE=1
+  msg_ok "yay is already installed."
+
 else
-    cat <<EOF > "$HOME/.local/share/applications/telegram.desktop"
+
+  msg_info "Installing yay-bin from AUR..."
+
+  if run_cmd git clone \
+    --depth=1 \
+    https://aur.archlinux.org/yay-bin.git \
+    "$WORKDIR/yay-bin"; then
+
+    if ((DRY_RUN)); then
+      msg_info "Would review and build yay-bin with makepkg."
+      YAY_AVAILABLE=1
+
+    elif (
+      cd "$WORKDIR/yay-bin" || exit 1
+
+      printf '\n%sReview yay-bin PKGBUILD:%s\n\n' \
+        "$CYE" "$CNC"
+
+      cat PKGBUILD || exit 1
+
+      confirm "Build and install yay-bin?" "N" ||
+        exit 1
+
+      makepkg -si --needed
+
+    ) && command -v yay >/dev/null 2>&1; then
+
+      YAY_AVAILABLE=1
+      msg_ok "yay installed successfully."
+
+    else
+      fail_step "yay installation failed or cancelled."
+    fi
+
+  else
+    fail_step "Unable to download yay-bin."
+  fi
+fi
+
+# ------------------------------------------------------------
+# Packages
+# ------------------------------------------------------------
+
+section "Installing System Packages"
+
+packages=(
+  go
+  firefox
+  zsh
+  psmisc
+  bat
+  man-db
+  nomacs
+
+  starship
+  net-tools
+  sublime-text
+  lolcat
+  tmux
+  htop
+  eza
+  gimp
+  key-mon
+  fzf
+  viewnior
+
+  kitty
+  haruna
+  konsole
+  rofi
+  visual-studio-code-bin
+  nekoray-bin
+
+  harmonoid-bin
+  tilix
+  spotify
+  tabby-bin
+  discord
+
+  gedit
+  vlc
+  figlet
+  ipython
+  feh
+  simplescreenrecorder
+  flameshot
+
+  audacious
+  mpd
+  ncmpcpp
+  atril
+  engrampa
+  freetube-bin
+  tty-clock
+  nodejs
+  npm
+
+  karing-bin
+  xclip
+  xsel
+
+  expac
+  ripgrep
+  fd
+  wireless-regdb
+  reflector
+  lm_sensors
+  ps_mem
+)
+
+official_packages=()
+aur_packages=()
+
+for pkg in "${packages[@]}"; do
+  if pacman -Qq "$pkg" >/dev/null 2>&1; then
+    msg_info "Already installed: $pkg"
+    continue
+  fi
+
+  if pacman -Si "$pkg" >/dev/null 2>&1; then
+    official_packages+=("$pkg")
+  else
+    aur_packages+=("$pkg")
+  fi
+done
+
+# ------------------------------------------------------------
+# Official repository packages
+# ------------------------------------------------------------
+
+if ((${#official_packages[@]} > 0)); then
+
+  msg_info "Official packages: ${#official_packages[@]}"
+
+  if ! run_cmd sudo pacman -S \
+    --needed \
+    --noconfirm \
+    "${official_packages[@]}"; then
+
+    msg_warn "Batch installation failed."
+    msg_info "Retrying official packages individually..."
+
+    for pkg in "${official_packages[@]}"; do
+
+      if ! run_cmd sudo pacman -S \
+        --needed \
+        --noconfirm \
+        "$pkg"; then
+
+        FAILED_PACKAGES+=("$pkg")
+        msg_err "Failed: $pkg"
+      fi
+
+    done
+  fi
+fi
+
+# ------------------------------------------------------------
+# AUR packages
+# ------------------------------------------------------------
+
+if ((${#aur_packages[@]} > 0)); then
+
+  section "Installing AUR Packages"
+
+  msg_info "AUR candidates: ${#aur_packages[@]}"
+
+  if ((YAY_AVAILABLE)); then
+
+    for pkg in "${aur_packages[@]}"; do
+
+      msg_info "Installing: $pkg"
+
+      if run_cmd yay -S --needed "$pkg"; then
+        msg_ok "Package phase completed: $pkg"
+      else
+        FAILED_PACKAGES+=("$pkg")
+        msg_warn "Unavailable or failed: $pkg"
+      fi
+
+    done
+
+  else
+
+    for pkg in "${aur_packages[@]}"; do
+      FAILED_PACKAGES+=("$pkg")
+    done
+
+    fail_step "AUR packages could not be installed without yay."
+  fi
+fi
+
+# ------------------------------------------------------------
+# User directories
+# ------------------------------------------------------------
+
+section "Preparing User Directories"
+
+run_cmd mkdir -p \
+  "$CONFIG_HOME" \
+  "$DATA_HOME" \
+  "$BIN_HOME" \
+  "$DESKTOP_HOME" \
+  "$APP_HOME" \
+  "$FONT_HOME" ||
+  fatal "Unable to prepare user directories."
+
+msg_ok "User directories ready."
+
+# ------------------------------------------------------------
+# Telegram Desktop
+# ------------------------------------------------------------
+
+install_telegram() {
+
+  local archive="$WORKDIR/telegram.tar.xz"
+  local extract="$WORKDIR/telegram-extract"
+  local target="$DATA_HOME/Telegram"
+  local launcher="$DESKTOP_HOME/telegram.desktop"
+  local executable="$BIN_HOME/telegram"
+
+  section "Installing Telegram Desktop"
+
+  if command -v telegram-desktop >/dev/null 2>&1 ||
+    [[ -e "$target" || -L "$target" ]] ||
+    [[ -e "$executable" || -L "$executable" ]] ||
+    [[ -e "$launcher" || -L "$launcher" ]]; then
+
+    skip_step "Existing Telegram installation preserved."
+    return 0
+  fi
+
+  if ((DRY_RUN)); then
+    msg_info "Would download Telegram from telegram.org."
+    msg_info "Would validate archive and create launcher."
+    return 0
+  fi
+
+  msg_info "Downloading official Telegram Desktop..."
+
+  download_file \
+    "https://telegram.org/dl/desktop/linux" \
+    "$archive" || return 1
+
+  xz -t "$archive" || return 1
+  tar -tJf "$archive" >/dev/null || return 1
+
+  mkdir -p "$extract" || return 1
+
+  tar -xJf "$archive" \
+    --no-same-owner \
+    --no-same-permissions \
+    -C "$extract" || return 1
+
+  local binary="$extract/Telegram/Telegram"
+
+  [[ -f "$binary" && ! -L "$binary" ]] || return 1
+
+  file -b "$binary" | grep -q "ELF 64-bit" ||
+    return 1
+
+  chmod +x "$binary" || return 1
+
+  mv -- "$extract/Telegram" "$target" || return 1
+
+  ln -s "$target/Telegram" "$executable" ||
+    return 1
+
+  cat >"$launcher" <<EOF
 [Desktop Entry]
 Name=Telegram Desktop
-Comment=Official desktop version of Telegram messaging app
-Exec=$HOME/.local/share/Telegram/Telegram -- %u
+Comment=Official Telegram Desktop
+Exec="$target/Telegram" -- %u
 Icon=telegram
 Terminal=false
 Type=Application
 Categories=Network;InstantMessaging;Qt;
 MimeType=x-scheme-handler/tg;
-Keywords=tg;chat;im;messaging;messenger;sms;tdesktop;
+Keywords=tg;chat;telegram;messaging;
 EOF
-    chmod +x "$HOME/.local/share/applications/telegram.desktop"
-fi
-msg_ok "Official Telegram Desktop successfully configured."
 
-# TMOG Task Manager Installation (Official AppImage)
-section "Installing TMOG Task Manager (Official AppImage)"
-msg_info "Resolving latest AppImage download link from tmog.org..."
-run_cmd mkdir -p "$HOME/Applications" "$HOME/.local/bin" "$HOME/.local/share/applications"
+  [[ $? -eq 0 ]] || return 1
 
-if [ "$DRY_RUN" = "1" ]; then
-    run_cmd echo "Fetching https://tmog.org to resolve latest AppImage release"
-    run_cmd echo "Downloading latest binary to $HOME/Applications/TaskManagerOG.AppImage"
-    run_cmd echo "Creating executable symlink in ~/.local/bin/tmog and .desktop launcher"
-else
-    tmog_path=$(curl -sL "https://tmog.org/" | grep -oP 'href="\K/downloads/TaskManagerOG-[^"]*-x86_64\.AppImage' | head -n 1)
+  chmod 644 "$launcher" || return 1
 
-    if [ -n "$tmog_path" ]; then
-        tmog_url="https://tmog.org${tmog_path}"
-        msg_info "Found latest release: $tmog_url"
-        wget -q --show-progress -O "$HOME/Applications/TaskManagerOG.AppImage" "$tmog_url"
+  msg_ok "Telegram Desktop installed."
+}
 
-        if [ -s "$HOME/Applications/TaskManagerOG.AppImage" ]; then
-            chmod +x "$HOME/Applications/TaskManagerOG.AppImage"
-            ln -sf "$HOME/Applications/TaskManagerOG.AppImage" "$HOME/.local/bin/tmog"
+install_telegram ||
+  fail_step "Telegram Desktop installation failed."
 
-            cat <<EOF > "$HOME/.local/share/applications/tmog.desktop"
+# ------------------------------------------------------------
+# TMOG Task Manager
+# ------------------------------------------------------------
+
+install_tmog() {
+
+  local target="$APP_HOME/TaskManagerOG.AppImage"
+  local temporary="$WORKDIR/TaskManagerOG.AppImage"
+  local launcher="$DESKTOP_HOME/tmog.desktop"
+  local homepage="$WORKDIR/tmog.html"
+  local tmog_path
+  local tmog_url
+
+  section "Installing TMOG Task Manager"
+
+  if [[ -e "$target" || -L "$target" ]] ||
+    [[ -e "$BIN_HOME/tmog" || -L "$BIN_HOME/tmog" ]] ||
+    [[ -e "$launcher" || -L "$launcher" ]]; then
+
+    skip_step "Existing TMOG installation preserved."
+    return 0
+  fi
+
+  if ((DRY_RUN)); then
+    msg_info "Would resolve the latest TMOG AppImage."
+    msg_info "Would install TMOG and create launcher."
+    return 0
+  fi
+
+  msg_info "Resolving latest TMOG AppImage..."
+
+  download_file "https://tmog.org/" "$homepage" ||
+    return 1
+
+  tmog_path=$(
+    grep -oE \
+      '/downloads/TaskManagerOG-[A-Za-z0-9._+-]+-x86_64\.AppImage' \
+      "$homepage" | sed -n '1p'
+  ) || return 1
+
+  [[ -n "$tmog_path" ]] || return 1
+
+  tmog_url="https://tmog.org${tmog_path}"
+
+  msg_info "Downloading: $tmog_url"
+
+  download_file "$tmog_url" "$temporary" ||
+    return 1
+
+  file -b "$temporary" | grep -q "ELF 64-bit" ||
+    return 1
+
+  chmod 755 "$temporary" || return 1
+
+  mv -- "$temporary" "$target" || return 1
+
+  ln -s "$target" "$BIN_HOME/tmog" ||
+    return 1
+
+  cat >"$launcher" <<EOF
 [Desktop Entry]
 Name=TMOG
 Comment=Task Manager OG by Dave Plummer
-Exec=$HOME/Applications/TaskManagerOG.AppImage %U
+Exec="$target" %U
 Icon=utilities-system-monitor
 Terminal=false
 Type=Application
 Categories=System;Monitor;
 EOF
-            chmod +x "$HOME/.local/share/applications/tmog.desktop"
-            msg_ok "TMOG Task Manager installed and configured successfully."
-        else
-            msg_err "Download failed or empty file received."
-            rm -f "$HOME/Applications/TaskManagerOG.AppImage"
-        fi
+
+  [[ $? -eq 0 ]] || return 1
+
+  chmod 644 "$launcher" || return 1
+
+  msg_ok "TMOG Task Manager installed."
+}
+
+install_tmog ||
+  fail_step "TMOG installation failed."
+
+# ------------------------------------------------------------
+# Dotfiles
+# ------------------------------------------------------------
+
+deploy_dotfiles() {
+
+  local source="$WORKDIR/dotfiles"
+  local config
+  local name
+  local failed=0
+
+  section "Deploying Personal Dotfiles"
+
+  msg_info "Fetching IR-MB dotfiles..."
+
+  run_cmd git clone \
+    --depth=1 \
+    "$DOTFILES_URL" \
+    "$source" || return 1
+
+  if ((DRY_RUN)); then
+    msg_info "Would deploy missing configuration files."
+    msg_info "Existing configurations would be preserved."
+    msg_info "Neovim configuration would be excluded."
+    return 0
+  fi
+
+  [[ -d "$source/.config" ]] || return 1
+
+  msg_info "Applying configurations to $CONFIG_HOME..."
+
+  shopt -s nullglob dotglob
+
+  for config in "$source/.config/"*; do
+
+    name="${config##*/}"
+
+    case "$name" in
+    nvim | .git | .gitignore)
+      continue
+      ;;
+    esac
+
+    if [[ -L "$config" ]]; then
+      msg_warn "Skipping symbolic link: $name"
+      continue
+    fi
+
+    if [[ -e "$CONFIG_HOME/$name" ||
+      -L "$CONFIG_HOME/$name" ]]; then
+
+      msg_info "Preserved existing configuration: $name"
+      continue
+    fi
+
+    if cp -a --no-clobber -- \
+      "$config" "$CONFIG_HOME/"; then
+
+      msg_ok "Installed configuration: $name"
     else
-        msg_err "Could not resolve latest download link from tmog.org"
+      msg_err "Unable to install configuration: $name"
+      failed=1
     fi
-fi
 
-# Backup existing configs
-section "Backing Up Existing Configurations"
-msg_info "Backing up directories to $BACKUP_FOLDER..."
-run_cmd mkdir -p "$BACKUP_FOLDER"
-for cfg in bspwm polybar sxhkd alacritty kitty fish nvim rofi picom dunst; do
-    if [ -d "$HOME/.config/$cfg" ]; then
-        run_cmd mv "$HOME/.config/$cfg" "$BACKUP_FOLDER/"
-        msg_ok "Saved backup of $cfg"
+  done
+
+  shopt -u nullglob dotglob
+
+  if [[ -f "$source/home/.vimrc" ]]; then
+    deploy_file \
+      "$source/home/.vimrc" \
+      "$HOME/.vimrc" || failed=1
+  fi
+
+  if [[ -f "$source/home/tmux.conf" ]]; then
+    deploy_file \
+      "$source/home/tmux.conf" \
+      "$HOME/.tmux.conf" || failed=1
+  fi
+
+  if ((failed)); then
+    return 1
+  fi
+
+  msg_ok "Dotfiles deployment completed."
+}
+
+deploy_dotfiles ||
+  fail_step "One or more dotfiles could not be installed."
+
+# ------------------------------------------------------------
+# Developer fonts
+# ------------------------------------------------------------
+
+install_fonts() {
+
+  local source="$WORKDIR/SFMono-Fonts"
+  local font
+  local name
+  local count=0
+  local failed=0
+
+  msg_info "Downloading developer fonts..."
+
+  run_cmd git clone \
+    --depth=1 \
+    "$FONT_URL" \
+    "$source" || return 1
+
+  if ((DRY_RUN)); then
+    msg_info "Would install missing TTF fonts."
+    msg_info "Would refresh font cache."
+    return 0
+  fi
+
+  while IFS= read -r -d '' font; do
+
+    name="${font##*/}"
+
+    if [[ -e "$FONT_HOME/$name" ||
+      -L "$FONT_HOME/$name" ]]; then
+      continue
     fi
-done
 
-# Clone and copy dotfiles
-section "Deploying Dotfiles"
-msg_info "Cloning dotfiles from GitHub..."
-run_cmd rm -rf "$HOME/dotfiles"
-run_cmd git clone --depth=1 https://github.com/Irmb7108/dotfiles.git "$HOME/dotfiles"
+    if cp --no-clobber -- "$font" "$FONT_HOME/"; then
+      ((count += 1))
+    else
+      failed=1
+    fi
 
-msg_info "Applying configurations to ~/.config..."
-run_cmd mkdir -p "$HOME/.config"
-run_cmd cp -r "$HOME/dotfiles/.config/"* "$HOME/.config/"
-run_cmd cp -f "$HOME/dotfiles/home/.vimrc" "$HOME/"
-run_cmd cp -f "$HOME/dotfiles/home/tmux.conf" "$HOME/.tmux.conf"
-msg_ok "Dotfiles deployed successfully."
+  done < <(
+    find "$source" \
+      -type f \
+      -iname '*.ttf' \
+      -print0
+  )
 
-# Setup Keyboard Layout & Fast Switch
-section "Configuring Keyboard Layout"
-msg_info "Setting Persian (Windows) layout with zero-latency Alt+Shift..."
-run_cmd localectl set-x11-keymap us,ir pc105 ",pes_keypad" grp:alt_shift_toggle
-run_cmd kwriteconfig6 --file kglobalshortcutsrc --group "KDE Keyboard Layout Switcher" --key "Switch to Next Keyboard Layout" "none"
-msg_ok "Keyboard layout and shortcut conflicts fixed."
+  if ((count > 0)); then
+    fc-cache -f "$FONT_HOME" || return 1
+  fi
 
-# Fonts
+  msg_info "New fonts installed: $count"
+
+  ((failed == 0))
+}
+
 section "Installing Developer Fonts"
-msg_info "Cloning and caching SFMono Nerd Font..."
-run_cmd mkdir -p "$HOME/.local/share/fonts"
-run_cmd git clone --depth=1 https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized.git /tmp/SFMono-Fonts
-run_cmd bash -c 'find /tmp/SFMono-Fonts -name "*.ttf" -exec cp {} "$HOME/.local/share/fonts/" \;'
-run_cmd rm -rf /tmp/SFMono-Fonts
-run_cmd fc-cache -f
-msg_ok "Fonts installed and refreshed."
 
-# Personal LazyVim
-section "Setting Up Neovim Environment"
-msg_info "Cloning personal Neovim configuration..."
-run_cmd rm -rf "$HOME/.config/nvim"
-run_cmd git clone https://github.com/Irmb7108/nvim.git "$HOME/.config/nvim"
-msg_ok "Neovim config ready."
+msg_warn "SF Mono fonts are subject to their original license terms."
 
-# Shell Choice
-section "Default Shell Selection"
-echo -e "  ${CYE}┌────────────────────────────────────────┐${CNC}"
-echo -e "  ${CYE}│   ${BLD}Y${CNC}${CYE} = Yes → Switch to Fish Shell       │"
-echo -e "  ${CYE}│   ${BLD}N${CNC}${CYE} = No  → Keep Current/Default       │"
-echo -e "  ${CYE}└────────────────────────────────────────┘${CNC}"
-read -rp "  $(echo -e "${CBL}➜ Set Fish as default shell? [Y/n]: ${CNC}")" answer
-case "$answer" in
-    [Yy]* ) 
-        run_cmd chsh -s /usr/bin/fish
-        msg_ok "Default shell switched to Fish."
-        ;;
-    * ) 
-        msg_info "Default shell unchanged."
-        ;;
-esac
+if confirm "Install SFMono Nerd Fonts if permitted by your license?" "N"; then
 
-# Install ytdl-gui
-section "ytdl-gui Tool Installation"
-read -rp "  $(echo -e "${CBL}➜ Do you want to install ytdl-gui? [y/N]: ${CNC}")" install_ytdl
-if [[ $install_ytdl =~ ^[Yy]$ ]]; then
-    msg_info "Installing ytdl-gui and Python dependencies..."
-    run_cmd yay -S --needed --noconfirm python python-pip yt-dlp ffmpeg python-pyqt6
-    run_cmd rm -rf /tmp/ytdl-gui
-    run_cmd git clone https://github.com/Irmb7108/ytdl-gui.git /tmp/ytdl-gui
-    run_cmd pip install /tmp/ytdl-gui --break-system-packages
-    run_cmd rm -rf /tmp/ytdl-gui
-    msg_ok "ytdl-gui successfully installed."
+  if install_fonts; then
+    msg_ok "Font installation phase completed."
+  else
+    fail_step "Developer font installation failed."
+  fi
+
+else
+  msg_info "Font installation skipped."
 fi
 
-# Privado & WG Tunnel Setup
-section "PrivadoVPN & WG Tunnel Environment"
-read -rp "  $(echo -e "${CBL}➜ Set up WG Tunnel & Privado CLI tool? [Y/n]: ${CNC}")" setup_privado
-case "$setup_privado" in
-    [Nn]* )
-        msg_info "Skipping Privado & WG Tunnel setup."
-        ;;
-    * )
-        msg_info "Installing WG Tunnel package from AUR..."
-        run_cmd yay -S --needed --noconfirm wgtunnel-bin
+# ------------------------------------------------------------
+# Default shell
+# ------------------------------------------------------------
 
-        msg_info "Enabling and starting wgtunnel systemd daemon..."
-        run_cmd sudo systemctl enable --now wgtunnel
+section "Default Shell Selection"
 
-        msg_info "Installing fix-privado CLI utility to /usr/local/bin..."
-        run_cmd sudo curl -sSL https://raw.githubusercontent.com/Irmb7108/privado-wg-tool/main/fix-privado -o /usr/local/bin/fix-privado
-        run_cmd sudo chmod +x /usr/local/bin/fix-privado
+printf '  %s┌────────────────────────────────────────┐%s\n' \
+  "$CYE" "$CNC"
 
-        msg_ok "Privado & WG Tunnel toolchain deployed successfully."
-        ;;
-esac
+printf '  %s│ Y = Yes → Switch to Fish Shell         │%s\n' \
+  "$CYE" "$CNC"
 
-# Privado Reminder & Summary Log
-log "[REMINDER] PrivadoVPN Toolchain: Use bookmarklet at https://github.com/Irmb7108/privado-wg-tool to download 10 configs, run 'fix-privado', and import wgtunnel-import.zip into WG Tunnel."
+printf '  %s│ N = No  → Keep Current Shell           │%s\n' \
+  "$CYE" "$CNC"
 
-echo -e "\n${CCY}╭─────────────────────────────────────────────────────────────╮${CNC}"
-echo -e "${CCY}│${CNC}  ${BLD}📌 REMINDER: PrivadoVPN / AmneziaWG Toolchain${CNC}"
-echo -e "${CCY}├─────────────────────────────────────────────────────────────┤${CNC}"
-echo -e "${CCY}│${CNC}  1. Open Privado panel: ${CBL}https://app.privadovpn.com/en/admin-panel${CNC}"
-echo -e "${CCY}│${CNC}  2. Click browser bookmarklet to grab 10 profiles"
-echo -e "${CCY}│${CNC}  3. Run ${CGR}fix-privado${CNC} in ~/Downloads"
-echo -e "${CCY}│${CNC}  4. Import ${CYE}wgtunnel-import.zip${CNC} into WG Tunnel"
-echo -e "${CCY}│${CNC}  Repo: ${CBL}https://github.com/Irmb7108/privado-wg-tool${CNC}"
-echo -e "${CCY}╰─────────────────────────────────────────────────────────────╯${CNC}\n"
+printf '  %s└────────────────────────────────────────┘%s\n' \
+  "$CYE" "$CNC"
 
-# Reboot Prompt
-echo ""
-read -rp "  $(echo -e "${CBL}➜ All done! Reboot system now? [y/N]: ${CNC}")" reboot_choice
-[[ $reboot_choice =~ ^[Yy]$ ]] && run_cmd sudo reboot
+CURRENT_SHELL=$(getent passwd "$(id -un)" | cut -d: -f7)
 
-echo -e "\n  ${CGR}✔ Process completed!${CNC}\n"
+if [[ "$CURRENT_SHELL" == "/usr/bin/fish" ]]; then
+
+  msg_ok "Fish is already your default shell."
+
+elif confirm "Set Fish as default shell?" "Y"; then
+
+  if ((DRY_RUN)); then
+
+    run_cmd chsh -s /usr/bin/fish
+
+  elif [[ -x /usr/bin/fish ]] &&
+    grep -Fxq '/usr/bin/fish' /etc/shells; then
+
+    if chsh -s /usr/bin/fish; then
+      msg_ok "Default shell switched to Fish."
+    else
+      fail_step "Unable to change default shell."
+    fi
+
+  else
+
+    fail_step "Fish is missing or not listed in /etc/shells."
+
+  fi
+
+else
+
+  msg_info "Default shell unchanged."
+
+fi
+
+# ------------------------------------------------------------
+# ytdl-gui
+# ------------------------------------------------------------
+
+install_ytdl() {
+
+  local source="$WORKDIR/ytdl-gui"
+  local venv="$DATA_HOME/irmb/ytdl-gui-venv"
+  local executable="$BIN_HOME/ytdl-gui"
+
+  if [[ -e "$venv" || -L "$venv" ]] ||
+    [[ -e "$executable" || -L "$executable" ]]; then
+
+    skip_step "Existing ytdl-gui installation preserved."
+    return 0
+  fi
+
+  msg_info "Installing ytdl-gui dependencies..."
+
+  run_cmd sudo pacman -S \
+    --needed \
+    --noconfirm \
+    python \
+    python-pip \
+    python-pyqt6 \
+    yt-dlp \
+    ffmpeg || return 1
+
+  run_cmd git clone \
+    --depth=1 \
+    "$YTDL_URL" \
+    "$source" || return 1
+
+  run_cmd mkdir -p "$DATA_HOME/irmb" ||
+    return 1
+
+  run_cmd python -m venv \
+    --system-site-packages \
+    "$venv" || return 1
+
+  run_cmd "$venv/bin/python" \
+    -m pip install "$source" ||
+    return 1
+
+  if ((DRY_RUN)); then
+    msg_info "Would create ytdl-gui executable link."
+    return 0
+  fi
+
+  if [[ -x "$venv/bin/ytdl-gui" ]]; then
+
+    ln -s "$venv/bin/ytdl-gui" "$executable" ||
+      return 1
+
+    msg_ok "ytdl-gui installed successfully."
+
+  else
+
+    msg_warn "Package installed, but expected entry point was not found."
+    msg_info "Check: $venv/bin/"
+    return 1
+
+  fi
+}
+
+section "ytdl-gui Tool Installation"
+
+if confirm "Do you want to install ytdl-gui?" "N"; then
+
+  install_ytdl ||
+    fail_step "ytdl-gui installation failed or requires review."
+
+else
+
+  msg_info "ytdl-gui skipped."
+
+fi
+
+# ------------------------------------------------------------
+# Optional WG Tunnel
+# ------------------------------------------------------------
+
+section "Optional WG Tunnel Installation"
+
+if confirm "Install WG Tunnel from AUR?" "N"; then
+
+  if ((YAY_AVAILABLE)); then
+
+    if run_cmd yay -S --needed wgtunnel-bin; then
+
+      WG_INSTALLED=1
+
+      msg_ok "WG Tunnel package installation completed."
+
+      if confirm "Enable the WG Tunnel system service?" "N"; then
+
+        if ((DRY_RUN)); then
+
+          run_cmd sudo systemctl enable --now wgtunnel
+
+        elif systemctl cat wgtunnel.service \
+          >/dev/null 2>&1; then
+
+          if sudo systemctl enable --now wgtunnel.service; then
+            msg_ok "WG Tunnel service enabled."
+          else
+            fail_step "Unable to enable WG Tunnel service."
+          fi
+
+        else
+
+          fail_step "wgtunnel.service was not found."
+
+        fi
+      fi
+
+    else
+
+      FAILED_PACKAGES+=("wgtunnel-bin")
+      msg_err "WG Tunnel installation failed."
+
+    fi
+
+  else
+
+    fail_step "WG Tunnel requires yay."
+
+  fi
+
+else
+
+  msg_info "WG Tunnel installation skipped."
+
+fi
+
+# ------------------------------------------------------------
+# Final report
+# ------------------------------------------------------------
+
+section "Installation Report"
+
+ELAPSED=$((SECONDS - START_TIME))
+
+if ((DRY_RUN)); then
+  printf '  Mode              : Simulation\n'
+else
+  printf '  Mode              : Installation\n'
+fi
+
+printf '  Failed packages   : %d\n' "${#FAILED_PACKAGES[@]}"
+printf '  Failed steps      : %d\n' "${#FAILED_STEPS[@]}"
+printf '  Skipped steps     : %d\n' "${#SKIPPED_STEPS[@]}"
+
+printf '  Elapsed time      : %02dm %02ds\n' \
+  "$((ELAPSED / 60))" \
+  "$((ELAPSED % 60))"
+
+if ((${#FAILED_PACKAGES[@]} > 0)); then
+
+  printf '\n  %sFailed packages:%s\n' "$CYE" "$CNC"
+
+  for pkg in "${FAILED_PACKAGES[@]}"; do
+    printf '    • %s\n' "$pkg"
+    log "[FAILED PACKAGE] $pkg"
+  done
+
+fi
+
+if ((${#FAILED_STEPS[@]} > 0)); then
+
+  printf '\n  %sFailed steps:%s\n' "$CRE" "$CNC"
+
+  for step in "${FAILED_STEPS[@]}"; do
+    printf '    • %s\n' "$step"
+  done
+
+fi
+
+if ((${#SKIPPED_STEPS[@]} > 0)); then
+
+  printf '\n  %sSkipped or preserved:%s\n' "$CYE" "$CNC"
+
+  for step in "${SKIPPED_STEPS[@]}"; do
+    printf '    • %s\n' "$step"
+  done
+
+fi
+
+if ((WG_INSTALLED)); then
+  printf '\n  WG Tunnel configuration is handled separately.\n'
+fi
+
+if ((DRY_RUN)); then
+
+  printf '\n  %sSimulation completed.%s\n' "$CCY" "$CNC"
+  printf '  No installation commands were executed.\n'
+  printf '\n  Hello, friend.\n\n'
+
+  exit 0
+
+fi
+
+printf '\n  Log: %s\n' "$LOG_FILE"
+
+if ((${#FAILED_PACKAGES[@]} > 0 || \
+  ${#FAILED_STEPS[@]} > 0)); then
+
+  msg_warn "Installation completed with errors."
+  msg_warn "Review the report before rebooting."
+
+  log "Installation completed with errors."
+
+  printf '\n  Hello, friend.\n\n'
+
+  exit 1
+
+fi
+
+msg_ok "Installation completed successfully."
+
+log "Installation completed successfully."
+
+printf '\n  %sHello, friend.%s\n\n' "$CCY" "$CNC"
+
+# ------------------------------------------------------------
+# Reboot
+# ------------------------------------------------------------
+
+if confirm "All done! Reboot system now?" "N"; then
+
+  cleanup
+  WORKDIR=""
+
+  sudo reboot ||
+    fatal "Unable to reboot the system."
+
+else
+
+  msg_info "Reboot skipped."
+
+fi
+
+exit 0
