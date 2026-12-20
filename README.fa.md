@@ -5,9 +5,11 @@
 <br>
 <br>
 
-[![English](https://img.shields.io/badge/English-060F16?style=for-the-badge&logo=github&logoColor=white)](README.md)
-[![Persian](https://img.shields.io/badge/فارسی-FF3344?style=for-the-badge&logo=github&logoColor=white)](README.fa.md)
+<a href="./README.md"><img src="https://img.shields.io/badge/English-060F16?style=for-the-badge&logo=github&logoColor=white" alt="English"></a>
+<a href="./README.fa.md"><img src="https://img.shields.io/badge/فارسی-FF3344?style=for-the-badge&logo=github&logoColor=white" alt="فارسی"></a>
 
+<br>
+<br>
 <br>
 
 **مجموعه شخصی تنظیمات و ابزارهای سفارشی‌سازی آرچ لینوکس**
