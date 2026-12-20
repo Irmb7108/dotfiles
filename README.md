@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Irmb7108/filed/main/dotfiles-logo.svg" alt="IR-MB Dotfiles" width="480">
+<img src="assets/logo.svg" alt="IR-MB Dotfiles" width="480">
 
 # IR-MB // DOTFILES
 
