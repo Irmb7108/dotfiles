@@ -1,6 +1,13 @@
-<div align="center">
+<p align="center">
+  <img src="assets/logo.svg" width="512">
+</p>
 
-<img src="assets/logo.svg" alt="IR-MB Dotfiles" width="480">
+<h1 align="center">IR-MB' Dotfiles</h1>
+<p align="center">
+  My personal dotfiles for a customized Arch Linux setup with a sleek and productive environment.
+</p>
+
+<p align="center">
 
 # IR-MB // DOTFILES
 
