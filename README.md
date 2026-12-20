@@ -1,13 +1,10 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="IR-MB RED PROTOCOL" width="900">
+<img src="assets/logo-minimal.svg" alt="IR-MB Dotfiles" width="360">
 
 <br>
-<br>
 
-**Personal Arch Linux dotfiles for KDE Plasma 6 and Wayland.**
-
-*Built for freedom. Customized for everyday life.*
+*Personal Arch Linux dotfiles for KDE Plasma 6 and Wayland.*
 
 <br>
 
