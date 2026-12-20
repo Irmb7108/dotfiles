@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="640"
+     height="180"
+     viewBox="0 0 640 180">
+
+  <defs>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF3344"/>
+      <stop offset="100%" stop-color="#CC1122"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#25D8DF"/>
+      <stop offset="100%" stop-color="#149BAB"/>
+    </linearGradient>
+    <linearGradient id="subGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#829BA6"/>
+      <stop offset="100%" stop-color="#3A4D56"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="640" height="180" rx="16" fill="#060F16"/>
+
+  <!-- Decorative border -->
+  <rect x="2" y="2" width="636" height="176" rx="15"
+        fill="none" stroke="#193A43" stroke-width="1"/>
+
+  <!-- Left accent line -->
+  <rect x="0" y="0" width="4" height="180" rx="2" fill="url(#redGrad)"/>
+
+  <!-- Bottom accent line -->
+  <rect x="0" y="176" width="640" height="4" rx="0" fill="url(#redGrad)" opacity="0.6"/>
+
+  <!-- Red protocol dot -->
+  <circle cx="320" cy="32" r="4" fill="#FF3344" filter="url(#glow)"/>
+
+  <!-- IR-MB main title -->
+  <text x="320" y="80"
+        text-anchor="middle"
+        font-family="monospace"
+        font-size="52"
+        font-weight="bold"
+        letter-spacing="12"
+        fill="url(#redGrad)"
+        filter="url(#glow)">IR-MB</text>
+
+  <!-- Separator -->
+  <line x1="160" y1="100" x2="480" y2="100"
+        stroke="url(#cyanGrad)" stroke-width="1" opacity="0.5"/>
+
+  <!-- Subtitle -->
+  <text x="320" y="130"
+        text-anchor="middle"
+        font-family="monospace"
+        font-size="18"
+        letter-spacing="8"
+        fill="url(#cyanGrad)">R E D   P R O T O C O L</text>
+
+  <!-- Tagline -->
+  <text x="320" y="158"
+        text-anchor="middle"
+        font-family="monospace"
+        font-size="11"
+        letter-spacing="3"
+        fill="url(#subGrad)">DOTFILES  //  ARCH  //  KDE  //  WAYLAND</text>
+
+</svg>
