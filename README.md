@@ -39,7 +39,7 @@
 <br>
 <br>
 
-<a href="#overview">Overview</a> •
+<a href="#showcase">Showcase</a> •
 <a href="#desktop-environment">Environment</a> •
 <a href="#features">Features</a> •
 <a href="#riceinstaller">RiceInstaller</a> •
@@ -49,6 +49,55 @@
 </div>
 
 ---
+
+<a name="showcase"></a>
+
+<!-- IRMB-SHOWCASE:START -->
+
+<div align="center">
+
+<h2>Desktop Showcase</h2>
+
+<p><i>IR-MB // RED PROTOCOL</i></p>
+
+<p>Click on any screenshot to view it in full resolution.</p>
+
+<a href="./screenshots/full/desktop.png"><img src="./screenshots/previews/desktop.webp" alt="IR-MB Desktop" width="100%"></a>
+
+<br>
+<br>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/terminal.png"><img src="./screenshots/previews/terminal.webp" alt="Terminal Setup" width="100%"></a>
+      <br>
+      <b>Terminal Setup</b>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/plasma.png"><img src="./screenshots/previews/plasma.webp" alt="KDE Plasma" width="100%"></a>
+      <br>
+      <b>KDE Plasma</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/terminal-hub.png"><img src="./screenshots/previews/terminal-hub.webp" alt="Terminal Hub" width="100%"></a>
+      <br>
+      <b>Terminal Hub</b>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/network-hub.png"><img src="./screenshots/previews/network-hub.webp" alt="Network Hub" width="100%"></a>
+      <br>
+      <b>Network Hub</b>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+<!-- IRMB-SHOWCASE:END -->
+
 ---
 
 ## Desktop Environment

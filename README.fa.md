@@ -42,6 +42,56 @@
 
 ---
 
+<a name="showcase"></a>
+
+<!-- IRMB-SHOWCASE:START -->
+
+<div align="center">
+
+<h2>گالری تصاویر دسکتاپ</h2>
+
+<p><i>IR-MB // RED PROTOCOL</i></p>
+
+<p dir="rtl">برای مشاهده تصاویر با کیفیت اصلی، روی آن‌ها کلیک کنید.</p>
+
+<a href="./screenshots/full/desktop.png"><img src="./screenshots/previews/desktop.webp" alt="محیط دسکتاپ IR-MB" width="100%"></a>
+
+<br>
+<br>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/terminal.png"><img src="./screenshots/previews/terminal.webp" alt="محیط ترمینال" width="100%"></a>
+      <br>
+      <b>محیط ترمینال</b>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/plasma.png"><img src="./screenshots/previews/plasma.webp" alt="محیط KDE Plasma" width="100%"></a>
+      <br>
+      <b>محیط KDE Plasma</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/terminal-hub.png"><img src="./screenshots/previews/terminal-hub.webp" alt="ویجت Terminal Hub" width="100%"></a>
+      <br>
+      <b>ویجت Terminal Hub</b>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/full/network-hub.png"><img src="./screenshots/previews/network-hub.webp" alt="ویجت Network Hub" width="100%"></a>
+      <br>
+      <b>ویجت Network Hub</b>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+<!-- IRMB-SHOWCASE:END -->
+
+---
+
 <div dir="rtl">
 
 ## 👁️ معرفی پروژه
@@ -61,6 +111,7 @@
 ---
 
 ## 📋 فهرست مطالب
+- [گالری تصاویر دسکتاپ](#showcase)
 
 - [محیط دسکتاپ](#environment)
 - [امکانات](#features)
