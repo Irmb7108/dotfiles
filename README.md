@@ -65,3 +65,52 @@ sh
 
 ## Best image viewver for arch
 `yay -S nomacs`
+
+<div align="center">
+IR-MB // DOTFILES
+My environment. My rules.
+Personal Arch Linux dotfiles & automated environment installer.
+
+Arch
+KDE
+Fish
+Bash
+Version
+
+English · فارسی
+
+Preview · Installation · Dotfiles · Applications · IR-MB Collection
+
+</div>
+🖥️ Environment
+Component	Application
+Distribution	Arch Linux
+Desktop Environment	KDE Plasma 6
+Window Manager	KWin
+Display Protocol	Wayland
+Shell	Fish
+Prompt	Starship
+Primary Terminal	Alacritty
+Other Terminals	Kitty, Ghostty, WezTerm
+Editor	Neovim + LazyVim
+Music Server	MPD
+Music Client	Ncmpcpp
+Desktop Theme	IR-MB RED PROTOCOL
+📦 Dotfiles
+Configuration	Description
+Alacritty	GPU-accelerated terminal
+Fish	Shell configuration and functions
+Ghostty	Terminal configuration
+Kitty	Terminal configuration
+MPD	Music Player Daemon
+Ncmpcpp	Terminal music client
+Starship	Cross-shell prompt
+WezTerm	Terminal configuration
+🔴 IR-MB Collection
+Project	Description
+Terminal Hub	Your terminals. One place.
+Network Hub	Your network. One glance.
+RED PROTOCOL	Your desktop. Your protocol.
+YTDL-GUI	Graphical download manager
+Neovim	Personal LazyVim customizations
+
