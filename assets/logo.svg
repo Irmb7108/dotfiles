@@ -1,75 +1,280 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
-     width="640"
-     height="180"
-     viewBox="0 0 640 180">
+     width="1000"
+     height="360"
+     viewBox="0 0 1000 360">
 
   <defs>
-    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF3344"/>
-      <stop offset="100%" stop-color="#CC1122"/>
+
+    <!-- Background -->
+    <linearGradient id="background"
+                    x1="0" y1="0"
+                    x2="1" y2="1">
+      <stop offset="0%" stop-color="#080D14"/>
+      <stop offset="50%" stop-color="#060F16"/>
+      <stop offset="100%" stop-color="#0B111B"/>
     </linearGradient>
-    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#25D8DF"/>
-      <stop offset="100%" stop-color="#149BAB"/>
+
+    <!-- Crimson -->
+    <linearGradient id="crimson"
+                    x1="0" y1="0"
+                    x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF6976"/>
+      <stop offset="50%" stop-color="#FF3344"/>
+      <stop offset="100%" stop-color="#B80E25"/>
     </linearGradient>
-    <linearGradient id="subGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#829BA6"/>
-      <stop offset="100%" stop-color="#3A4D56"/>
+
+    <!-- Cyber Cyan -->
+    <linearGradient id="cyan"
+                    x1="0" y1="0"
+                    x2="1" y2="0">
+      <stop offset="0%" stop-color="#148C9D"/>
+      <stop offset="50%" stop-color="#39F5E9"/>
+      <stop offset="100%" stop-color="#148C9D"/>
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+
+    <!-- Red ambient light -->
+    <radialGradient id="redLight">
+      <stop offset="0%"
+            stop-color="#FF152D"
+            stop-opacity="0.13"/>
+      <stop offset="100%"
+            stop-color="#FF152D"
+            stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Cyan ambient light -->
+    <radialGradient id="cyanLight">
+      <stop offset="0%"
+            stop-color="#25D8DF"
+            stop-opacity="0.08"/>
+      <stop offset="100%"
+            stop-color="#25D8DF"
+            stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Grid pattern -->
+    <pattern id="grid"
+             width="32"
+             height="32"
+             patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32"
+            fill="none"
+            stroke="#25D8DF"
+            stroke-width="0.6"
+            opacity="0.045"/>
+    </pattern>
+
+    <!-- Corner clipping -->
+    <clipPath id="rounded">
+      <rect x="2"
+            y="2"
+            width="996"
+            height="356"
+            rx="28"/>
+    </clipPath>
+
+    <!-- Soft neon glow -->
+    <filter id="glow"
+            x="-60%"
+            y="-60%"
+            width="220%"
+            height="220%">
+      <feGaussianBlur stdDeviation="4"
+                      result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
+
+    <!-- Thin glow -->
+    <filter id="softGlow"
+            x="-40%"
+            y="-40%"
+            width="180%"
+            height="180%">
+      <feGaussianBlur stdDeviation="2"
+                      result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
   </defs>
 
-  <!-- Background -->
-  <rect width="640" height="180" rx="16" fill="#060F16"/>
+  <!-- Clipped background -->
+  <g clip-path="url(#rounded)">
 
-  <!-- Decorative border -->
-  <rect x="2" y="2" width="636" height="176" rx="15"
-        fill="none" stroke="#193A43" stroke-width="1"/>
+    <rect width="1000"
+          height="360"
+          fill="url(#background)"/>
 
-  <!-- Left accent line -->
-  <rect x="0" y="0" width="4" height="180" rx="2" fill="url(#redGrad)"/>
+    <rect width="1000"
+          height="360"
+          fill="url(#grid)"/>
 
-  <!-- Bottom accent line -->
-  <rect x="0" y="176" width="640" height="4" rx="0" fill="url(#redGrad)" opacity="0.6"/>
+    <ellipse cx="500"
+             cy="158"
+             rx="350"
+             ry="220"
+             fill="url(#redLight)"/>
 
-  <!-- Red protocol dot -->
-  <circle cx="320" cy="32" r="4" fill="#FF3344" filter="url(#glow)"/>
+    <ellipse cx="120"
+             cy="330"
+             rx="300"
+             ry="260"
+             fill="url(#cyanLight)"/>
 
-  <!-- IR-MB main title -->
-  <text x="320" y="80"
+    <ellipse cx="880"
+             cy="330"
+             rx="300"
+             ry="260"
+             fill="url(#cyanLight)"/>
+
+    <!-- Subtle decorative lines -->
+    <path d="M0 180 H185 L205 160 H285"
+          fill="none"
+          stroke="#25D8DF"
+          stroke-width="1"
+          opacity="0.16"/>
+
+    <path d="M1000 180 H815 L795 160 H715"
+          fill="none"
+          stroke="#25D8DF"
+          stroke-width="1"
+          opacity="0.16"/>
+
+    <circle cx="285" cy="160" r="3"
+            fill="#25D8DF" opacity="0.5"/>
+
+    <circle cx="715" cy="160" r="3"
+            fill="#25D8DF" opacity="0.5"/>
+
+    <path d="M0 195 H150 L170 215 H245"
+          fill="none"
+          stroke="#FF3344"
+          stroke-width="1"
+          opacity="0.13"/>
+
+    <path d="M1000 195 H850 L830 215 H755"
+          fill="none"
+          stroke="#FF3344"
+          stroke-width="1"
+          opacity="0.13"/>
+
+    <circle cx="245" cy="215" r="2.5"
+            fill="#FF3344" opacity="0.5"/>
+
+    <circle cx="755" cy="215" r="2.5"
+            fill="#FF3344" opacity="0.5"/>
+
+  </g>
+
+  <!-- Symmetrical corner accents -->
+  <g fill="none"
+     stroke="#25D8DF"
+     stroke-width="2"
+     stroke-linecap="round"
+     opacity="0.45">
+
+    <path d="M34 65 V46 Q34 34 46 34 H75"/>
+    <path d="M966 65 V46 Q966 34 954 34 H925"/>
+
+    <path d="M34 295 V314 Q34 326 46 326 H75"/>
+    <path d="M966 295 V314 Q966 326 954 326 H925"/>
+
+  </g>
+
+  <!-- Arch inspired emblem -->
+  <g transform="translate(500 81)">
+
+    <path d="M0 -40
+             C-4 -29 -8 -20 -13 -10
+             L-5 -5
+             L-15 -7
+             C-22 7 -30 21 -40 38
+             C-29 32 -20 28 -12 26
+             C-13 23 -13 20 -13 17
+             C-13 7 -7 0 0 0
+             C7 0 13 7 13 17
+             C13 20 13 23 12 26
+             C20 28 29 32 40 38
+             C35 29 30 21 25 12
+             L14 6
+             L23 9
+             C13 -9 6 -24 0 -40 Z"
+          fill="url(#crimson)"
+          filter="url(#glow)"/>
+
+    <path d="M0 -40
+             C-4 -29 -8 -20 -13 -10
+             L-5 -5
+             L-15 -7
+             C-22 7 -30 21 -40 38
+             C-29 32 -20 28 -12 26
+             C-13 23 -13 20 -13 17
+             C-13 7 -7 0 0 0
+             C7 0 13 7 13 17
+             C13 20 13 23 12 26
+             C20 28 29 32 40 38
+             C35 29 30 21 25 12
+             L14 6
+             L23 9
+             C13 -9 6 -24 0 -40 Z"
+          fill="url(#crimson)"/>
+
+  </g>
+
+  <!-- Main title -->
+  <text x="500"
+        y="201"
         text-anchor="middle"
-        font-family="monospace"
-        font-size="52"
+        font-family="DejaVu Sans Mono, monospace"
+        font-size="78"
         font-weight="bold"
         letter-spacing="12"
-        fill="url(#redGrad)"
-        filter="url(#glow)">IR-MB</text>
-
-  <!-- Separator -->
-  <line x1="160" y1="100" x2="480" y2="100"
-        stroke="url(#cyanGrad)" stroke-width="1" opacity="0.5"/>
+        fill="url(#crimson)">IR-MB</text>
 
   <!-- Subtitle -->
-  <text x="320" y="130"
+  <text x="500"
+        y="247"
         text-anchor="middle"
-        font-family="monospace"
-        font-size="18"
-        letter-spacing="8"
-        fill="url(#cyanGrad)">R E D   P R O T O C O L</text>
+        font-family="DejaVu Sans Mono, monospace"
+        font-size="22"
+        font-weight="bold"
+        letter-spacing="10"
+        fill="url(#cyan)">RED PROTOCOL</text>
 
-  <!-- Tagline -->
-  <text x="320" y="158"
+  <!-- Horizontal separator -->
+  <line x1="337"
+        y1="270"
+        x2="472"
+        y2="270"
+        stroke="#25D8DF"
+        stroke-width="1"
+        opacity="0.3"/>
+
+  <line x1="528"
+        y1="270"
+        x2="663"
+        y2="270"
+        stroke="#25D8DF"
+        stroke-width="1"
+        opacity="0.3"/>
+
+  <path d="M500 265 L505 270 L500 275 L495 270 Z"
+        fill="#FF3344"
+        filter="url(#softGlow)"/>
+
+  <!-- Footer -->
+  <text x="500"
+        y="307"
         text-anchor="middle"
-        font-family="monospace"
-        font-size="11"
-        letter-spacing="3"
-        fill="url(#subGrad)">DOTFILES  //  ARCH  //  KDE  //  WAYLAND</text>
+        font-family="DejaVu Sans Mono, monospace"
+        font-size="16"
+        letter-spacing="4"
+        fill="#829BA6">DOTFILES // ARCH LINUX // KDE PLASMA</text>
 
 </svg>
