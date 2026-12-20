@@ -1,15 +1,15 @@
-<p align="center">
-  <img src="assets/logo.svg" width="900">
-</p>
+<div align="center">
 
-<h1 align="center">IR-MB' Dotfiles</h1>
-<p align="center">
-  My personal dotfiles for a customized Arch Linux setup with a sleek and productive environment.
-</p>
+<img src="assets/logo.svg" alt="IR-MB RED PROTOCOL" width="900">
 
-<p align="center">
-  <a href="https://github.com/Irmb7108/dotfiles"><img src="https://img.shields.io/github/stars/Irmb7108/dotfiles?style=social" alt="GitHub Stars"></a>
-  <a href="https://github.com/Irmb7108/dotfiles/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Irmb7108/dotfiles" alt="License"></a>
+<br>
+<br>
+
+**Personal Arch Linux dotfiles for KDE Plasma 6 and Wayland.**
+
+*Built for freedom. Customized for everyday life.*
+
+<br>
 
 # IR-MB // DOTFILES
 
