@@ -21,6 +21,7 @@ START_TIME=$SECONDS
 WORKDIR=""
 SPINNER_PID=""
 YAY_AVAILABLE=0
+AUR_HELPER=""
 
 CONFIG_HOME="$HOME/.config"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -754,51 +755,85 @@ install_core() {
 # ============================================================
 
 install_yay() {
-    if command -v yay >/dev/null 2>&1; then
+    local helper
 
-        YAY_AVAILABLE=1
-        STATUS["AUR Helper"]="PRESERVED"
+    for helper in yay paru; do
+        if command -v "$helper" >/dev/null 2>&1; then
+            AUR_HELPER="$helper"
+            YAY_AVAILABLE=1
 
-        info "yay is already installed."
-        return 0
-    fi
+            STATUS["AUR Helper"]="PRESERVED"
+
+            info "Detected AUR helper: $AUR_HELPER"
+            return 0
+        fi
+    done
 
     tick
+
+    info "No supported AUR helper detected."
+
+    if (( DRY_RUN )); then
+        AUR_HELPER="yay"
+        YAY_AVAILABLE=1
+
+        info "Would download and review yay-bin."
+        tick
+        info "Would build yay-bin after approval."
+        tick
+
+        return 0
+    fi
 
     quiet_run \
         "Downloading yay-bin" \
-        git clone --depth=1 \
+        git clone \
+        --depth=1 \
         https://aur.archlinux.org/yay-bin.git \
-        "$WORKDIR/yay-bin" || return 1
+        "$WORKDIR/yay-bin" || {
+            warn "Unable to download yay-bin."
+            return 1
+        }
 
     tick
+    clear_panel
 
-    if (( DRY_RUN )); then
+    [[ -f "$WORKDIR/yay-bin/PKGBUILD" ]] ||
+        return 1
 
-        YAY_AVAILABLE=1
-        info "Would review and build yay-bin."
-        return 0
+    cat "$WORKDIR/yay-bin/PKGBUILD" ||
+        return 1
+
+    warn "Review the AUR package before building."
+    warn "Declining will leave AUR packages unavailable."
+
+    if ! confirm "Build the reviewed yay-bin package?" "N"; then
+        warn "AUR helper installation declined by user."
+        return 1
     fi
 
-    clear_panel
+    info "Building yay-bin..."
 
     (
         cd "$WORKDIR/yay-bin" || exit 1
-
-        cat PKGBUILD || exit 1
-
-        confirm "Build the reviewed yay-bin package?" "N" ||
-            exit 1
-
         makepkg -si --needed
+    ) 2>&1 | tee -a "$LOG_FILE" || {
+        warn "makepkg failed. See installation log."
+        return 1
+    }
 
-    ) || return 1
+    if ! command -v yay >/dev/null 2>&1; then
+        warn "yay executable was not found after installation."
+        return 1
+    fi
 
-    command -v yay >/dev/null 2>&1 || return 1
-
+    AUR_HELPER="yay"
     YAY_AVAILABLE=1
 
     tick
+
+    ok "AUR helper installed: yay"
+    return 0
 }
 
 # ============================================================
@@ -957,7 +992,7 @@ install_packages() {
 
         if (( ! YAY_AVAILABLE )); then
 
-            fail "$pkg — yay unavailable"
+            fail "$pkg — AUR helper unavailable"
             errors=1
             tick
             continue
@@ -968,7 +1003,7 @@ install_packages() {
             PLANNED+=("$pkg")
             info "Would request AUR package: $pkg"
 
-        elif run yay -S --needed "$pkg" &&
+        elif [[ -n "${AUR_HELPER:-}" ]] && run "$AUR_HELPER" -S --needed "$pkg" &&
             pacman -Qq "$pkg" >/dev/null 2>&1; then
 
             INSTALLED+=("$pkg")
@@ -1028,7 +1063,30 @@ install_telegram() {
         "Downloading Telegram Desktop" \
         download \
         "https://telegram.org/dl/desktop/linux" \
-        "$archive" || return 1
+        "$archive" || {
+
+        warn "Official Telegram download unavailable."
+
+        if confirm "Install telegram-desktop from Arch repositories?"; then
+
+            run sudo pacman -S \
+                --needed \
+                telegram-desktop || return 1
+
+            if ! pacman -Qq telegram-desktop \
+                >/dev/null 2>&1; then
+
+                warn "Telegram package verification failed."
+                return 1
+            fi
+
+            ok "Telegram Desktop installed from repositories."
+            return 0
+        fi
+
+        warn "Telegram fallback installation declined."
+        return 1
+    }
 
     tick
 
@@ -1204,6 +1262,21 @@ install_dotfiles() {
     )
 
     local -A conflicts=()
+    local -A protected=()
+    local manifest="$WORKDIR/config-files.list"
+    local scan="$WORKDIR/config-scan.list"
+    local protected_count=0
+    local deployable=0
+    local -A protected=()
+    local manifest="$WORKDIR/config-files.list"
+    local scan="$WORKDIR/config-scan.list"
+    local protected_count=0
+    local deployable=0
+    local -A protected=()
+    local manifest="$WORKDIR/config-files.list"
+    local scan="$WORKDIR/config-scan.list"
+    local protected_count=0
+    local deployable=0
 
     info "Repository: Irmb7108/dotfiles"
     info "Branch: master"
@@ -1290,15 +1363,39 @@ install_dotfiles() {
 
     printf '\n'
 
+    : > "$manifest" || return 1
+
+    find "$config_source" \
+        -mindepth 1 -print0 > "$scan" || return 1
+
     while IFS= read -r -d '' item; do
 
         relative="${item#"$config_source"/}"
         target="$destination/$relative"
 
-        if [[ -L "$item" || -L "$target" ]]; then
+        if [[ -L "$item" ]]; then
+            protected["$relative"]=1
+            (( protected_count += 1 ))
+            skip "Source symbolic link: $relative"
+            continue
+        fi
 
-            warn "Symbolic link requires manual review: $relative"
-            return 1
+        if [[ -L "$target" ]]; then
+            if [[ -d "$item" ]]; then
+                warn "Destination directory is a symbolic link: $relative"
+                return 1
+            fi
+
+            protected["$relative"]=1
+            (( protected_count += 1 ))
+            skip "Protected destination link: $relative"
+            continue
+        fi
+
+        if [[ -f "$item" ]]; then
+            printf '%s\0' "$relative" >> "$manifest" ||
+                return 1
+            (( deployable += 1 ))
         fi
 
         if [[ -d "$item" ]]; then
@@ -1331,9 +1428,15 @@ install_dotfiles() {
 
         fi
 
-    done < <(
-        find "$config_source" -mindepth 1 -print0
-    )
+    done < "$scan"
+
+    if (( deployable == 0 )); then
+        warn "No deployable configuration files found."
+        return 1
+    fi
+
+    info "Deployable files: $deployable"
+    info "Protected links: $protected_count"
 
     tick
 
@@ -1372,6 +1475,10 @@ install_dotfiles() {
         "Deploying personal configuration files" \
         rsync \
         "${options[@]}" \
+        --no-recursive \
+        --dirs \
+        --from0 \
+        --files-from="$manifest" \
         "$config_source/" \
         "$destination/" || return 1
 
@@ -1407,6 +1514,10 @@ install_dotfiles() {
 
         relative="${item#"$config_source"/}"
         target="$destination/$relative"
+
+        if [[ -n "${protected[$relative]:-}" ]]; then
+            continue
+        fi
 
         if (( ! overwrite )) &&
            [[ -n "${conflicts[$relative]:-}" ]]; then
@@ -1635,10 +1746,19 @@ install_fonts() {
         (( count += 1 ))
 
     done < <(
-        find "$source" -type f -iname '*.ttf' -print0
+        find "$source" -type f \
+            \( -iname "*.ttf" \
+            -o -iname "*.otf" \
+            -o -iname "*.ttc" \
+            -o -iname "*.otc" \) -print0
     )
 
-    (( found > 0 )) || return 1
+    if (( found == 0 )); then
+        warn "No supported font files found."
+        return 1
+    fi
+
+    info "Supported fonts discovered: $found"
 
     tick
 
@@ -2050,36 +2170,77 @@ install_collection() {
 # ============================================================
 
 install_wg() {
-    if (( ! YAY_AVAILABLE )); then
-        warn "yay is unavailable."
+    local service=""
+    local helper="${AUR_HELPER:-}"
+
+    if [[ -z "$helper" ]]; then
+        for candidate in yay paru; do
+            if command -v "$candidate" >/dev/null 2>&1; then
+                helper="$candidate"
+                break
+            fi
+        done
+    fi
+
+    if pacman -Qq wgtunnel-bin >/dev/null 2>&1; then
+        info "WG Tunnel is already installed."
+
+    elif pacman -Si wgtunnel-bin >/dev/null 2>&1; then
+        run sudo pacman -S \
+            --needed \
+            wgtunnel-bin || return 1
+
+    elif (( YAY_AVAILABLE )) && [[ -n "$helper" ]]; then
+        run "$helper" -S \
+            --needed \
+            wgtunnel-bin || return 1
+
+    else
+        warn "No supported AUR helper available."
         return 1
     fi
 
-    run yay -S --needed wgtunnel-bin || return 1
-
     tick
 
-    if confirm "Enable WG Tunnel system service?" "N"; then
+    if confirm "Enable WG Tunnel system daemon?" "N"; then
 
         if (( DRY_RUN )); then
+            info "Would detect the WG Tunnel system daemon."
+            info "Would enable the detected service."
+            tick
+            return 0
+        fi
 
-            run sudo systemctl enable --now wgtunnel.service
+        if systemctl cat wgtunnel-daemon.service \
+            >/dev/null 2>&1; then
+
+            service="wgtunnel-daemon.service"
 
         elif systemctl cat wgtunnel.service \
             >/dev/null 2>&1; then
 
-            run sudo systemctl enable --now \
-                wgtunnel.service || return 1
+            service="wgtunnel.service"
 
         else
-
-            warn "wgtunnel.service was not found."
+            warn "WG Tunnel system daemon not found."
             return 1
-
         fi
+
+        info "Detected service: $service"
+
+        run sudo systemctl enable --now \
+            "$service" || return 1
+
+        if ! systemctl is-active --quiet "$service"; then
+            warn "WG Tunnel daemon did not become active."
+            return 1
+        fi
+
+        ok "WG Tunnel daemon is active."
     fi
 
     tick
+    return 0
 }
 
 # ============================================================
