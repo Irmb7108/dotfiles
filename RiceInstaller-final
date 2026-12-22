@@ -1277,6 +1277,11 @@ install_dotfiles() {
     local scan="$WORKDIR/config-scan.list"
     local protected_count=0
     local deployable=0
+    local -A protected=()
+    local manifest="$WORKDIR/config-files.list"
+    local scan="$WORKDIR/config-scan.list"
+    local protected_count=0
+    local deployable=0
 
     info "Repository: Irmb7108/dotfiles"
     info "Branch: master"
@@ -2008,72 +2013,71 @@ install_red_protocol() {
 # ============================================================
 
 install_ytdl() {
-    local source="$WORKDIR/ytdl-gui"
-    local venv="$DATA_HOME/irmb/ytdl-gui-venv"
-    local binary="$BIN_HOME/ytdl-gui"
+    local repo_dir="$DATA_HOME/irmb/ytdl-gui"
+    local wrapper="$BIN_HOME/ytdl-gui"
+    local -a sys_pkgs=(python python-pyqt6 ffmpeg)
+    local -a missing_sys=()
+    local pkg
 
-    if [[ -e "$venv" || -L "$venv" ||
-          -e "$binary" || -L "$binary" ]]; then
-
+    if [[ -e "$wrapper" || -L "$wrapper" ||
+          -e "$DATA_HOME/irmb/ytdl-gui-venv" || -L "$DATA_HOME/irmb/ytdl-gui-venv" ]]; then
         STATUS["ytdl-gui"]="PRESERVED"
+        info "ytdl-gui already exists."
         return 0
     fi
 
-    run sudo pacman -S \
-        --needed \
-        --noconfirm \
-        python \
-        python-pip \
-        python-pyqt6 \
-        yt-dlp \
-        ffmpeg || return 1
+    for pkg in "${sys_pkgs[@]}"; do
+        if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
+            missing_sys+=("$pkg")
+        fi
+    done
+
+    if (( ${#missing_sys[@]} > 0 )); then
+        run sudo pacman -S --needed --noconfirm "${missing_sys[@]}" || return 1
+    fi
 
     tick
+
+    if ! command -v yt-dlp >/dev/null 2>&1; then
+        if pacman -Si yt-dlp >/dev/null 2>&1; then
+            run sudo pacman -S --needed --noconfirm yt-dlp || return 1
+        elif (( ${YAY_AVAILABLE:-0} )) && [[ -n "${AUR_HELPER:-}" ]]; then
+            run "$AUR_HELPER" -S --needed yt-dlp || return 1
+        else
+            warn "yt-dlp not found in pacman or AUR helper."
+            return 1
+        fi
+    fi
+
+    tick
+
+    if (( DRY_RUN )); then
+        info "Would clone ytdl-gui and create wrapper at $wrapper."
+        tick
+        info "Would verify main.py and executable permissions."
+        tick
+        return 0
+    fi
+
+    mkdir -p "$DATA_HOME/irmb" "$BIN_HOME" || return 1
 
     quiet_run \
         "Downloading ytdl-gui" \
         git clone --depth=1 \
         "$GITHUB/ytdl-gui.git" \
-        "$source" || return 1
+        "$repo_dir" || return 1
 
     tick
 
-    if (( DRY_RUN )); then
+    [[ -f "$repo_dir/main.py" && ! -L "$repo_dir/main.py" ]] || return 1
 
-        info "Would create Python virtual environment."
-        tick
-
-        info "Would install ytdl-gui."
-        tick
-
-        info "Would verify executable."
-        tick
-
-        return 0
-    fi
-
-    mkdir -p "$DATA_HOME/irmb" || return 1
-
-    quiet_run \
-        "Creating Python virtual environment" \
-        python -m venv \
-        --system-site-packages \
-        "$venv" || return 1
-
-    tick
-
-    quiet_run \
-        "Installing ytdl-gui" \
-        "$venv/bin/python" -m pip install "$source" ||
-        return 1
-
-    tick
-
-    [[ -x "$venv/bin/ytdl-gui" ]] || return 1
-
-    ln -s "$venv/bin/ytdl-gui" "$binary" || return 1
-
-    [[ -x "$binary" ]] || return 1
+    cat > "$wrapper" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+EOF
+    printf 'exec python3 %q "$@"\n' "$repo_dir/main.py" >> "$wrapper"
+    chmod 755 "$wrapper" || return 1
+    [[ -x "$wrapper" ]] || return 1
 
     tick
 }
