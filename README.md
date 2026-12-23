@@ -604,7 +604,7 @@ Not every application is necessarily installed by RiceInstaller.
 
 ### Additional Applications
 
-- Telegram Desktop
+- Telegram Desktop tg-themes https://t.me/addtheme/KuX3yArqQfM8XhHm
 - Nomacs Image Viewer
 - FFmpeg
 - yt-dlp
