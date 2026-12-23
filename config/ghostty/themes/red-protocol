@@ -1,0 +1,23 @@
+background = 060f16
+foreground = dce6ea
+cursor-color = 25d8df
+cursor-text = 060f16
+selection-background = 123039
+selection-foreground = dce6ea
+
+palette = 0=#0b1920
+palette = 1=#ff3344
+palette = 2=#39e6a1
+palette = 3=#ffb773
+palette = 4=#78b7ff
+palette = 5=#bd93f9
+palette = 6=#25d8df
+palette = 7=#dce6ea
+palette = 8=#3a5a66
+palette = 9=#ff5263
+palette = 10=#66f0b8
+palette = 11=#ffce99
+palette = 12=#9ccbff
+palette = 13=#d0b0ff
+palette = 14=#5ce6eb
+palette = 15=#f2f7f9

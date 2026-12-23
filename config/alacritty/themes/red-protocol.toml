@@ -1,0 +1,46 @@
+# IR-MB // RED PROTOCOL — Alacritty Theme
+
+[colors.primary]
+background = "#060F16"
+foreground = "#DCE6EA"
+dim_foreground = "#829BA6"
+
+[colors.cursor]
+text = "#060F16"
+cursor = "#25D8DF"
+
+[colors.vi_mode_cursor]
+text = "#060F16"
+cursor = "#FF3344"
+
+[colors.selection]
+text = "#DCE6EA"
+background = "#123039"
+
+[colors.search.matches]
+foreground = "#060F16"
+background = "#FFB773"
+
+[colors.search.focused_match]
+foreground = "#060F16"
+background = "#25D8DF"
+
+[colors.normal]
+black   = "#0B1920"
+red     = "#FF3344"
+green   = "#39E6A1"
+yellow  = "#FFB773"
+blue    = "#78B7FF"
+magenta = "#BD93F9"
+cyan    = "#25D8DF"
+white   = "#DCE6EA"
+
+[colors.bright]
+black   = "#3A5A66"
+red     = "#FF5263"
+green   = "#66F0B8"
+yellow  = "#FFCE99"
+blue    = "#9CCBFF"
+magenta = "#D0B0FF"
+cyan    = "#5CE6EB"
+white   = "#F2F7F9"

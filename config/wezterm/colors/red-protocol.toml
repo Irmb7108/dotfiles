@@ -1,0 +1,49 @@
+# IR-MB // RED PROTOCOL — WezTerm Theme
+
+[colors]
+foreground = "#DCE6EA"
+background = "#060F16"
+cursor_bg = "#25D8DF"
+cursor_fg = "#060F16"
+cursor_border = "#25D8DF"
+selection_fg = "#DCE6EA"
+selection_bg = "#123039"
+scrollbar_thumb = "#193A43"
+split = "#193A43"
+
+ansi = [
+"#0B1920",
+"#FF3344",
+"#39E6A1",
+"#FFB773",
+"#78B7FF",
+"#BD93F9",
+"#25D8DF",
+"#DCE6EA",
+]
+
+brights = [
+"#3A5A66",
+"#FF5263",
+"#66F0B8",
+"#FFCE99",
+"#9CCBFF",
+"#D0B0FF",
+"#5CE6EB",
+"#F2F7F9",
+]
+
+[colors.tab_bar]
+background = "#060F16"
+
+[colors.tab_bar.active_tab]
+bg_color = "#25D8DF"
+fg_color = "#060F16"
+
+[colors.tab_bar.inactive_tab]
+bg_color = "#0B1920"
+fg_color = "#829BA6"
+
+[colors.tab_bar.new_tab]
+bg_color = "#060F16"
+fg_color = "#25D8DF"
