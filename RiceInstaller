@@ -31,7 +31,7 @@ FONT_HOME="$DATA_HOME/fonts"
 DESKTOP_HOME="$DATA_HOME/applications"
 LOG_FILE="$HOME/dotfiles_install.log"
 
-TOTAL_JOBS=16
+TOTAL_JOBS=17
 FINISHED_JOBS=0
 TASK_TOTAL=1
 TASK_DONE=0
@@ -53,27 +53,27 @@ declare -A STATUS=()
 # ============================================================
 
 for arg in "$@"; do
-    case "$arg" in
-        --dry-run|--test)
-            DRY_RUN=1
-            ;;
-        --irmb)
-            MODE="irmb"
-            TOTAL_JOBS=4
-            ;;
-        --lazyvim)
-            MODE="lazyvim"
-            TOTAL_JOBS=1
-            ;;
-        --dotfiles)
-            MODE="dotfiles"
-            TOTAL_JOBS=1
-            ;;
-        --check)
-            MODE="check"
-            ;;
-        --help|-h)
-            cat <<'EOF'
+  case "$arg" in
+  --dry-run | --test)
+    DRY_RUN=1
+    ;;
+  --irmb)
+    MODE="irmb"
+    TOTAL_JOBS=5
+    ;;
+  --lazyvim)
+    MODE="lazyvim"
+    TOTAL_JOBS=1
+    ;;
+  --dotfiles)
+    MODE="dotfiles"
+    TOTAL_JOBS=1
+    ;;
+  --check)
+    MODE="check"
+    ;;
+  --help | -h)
+    cat <<'EOF'
 
 IR-MB // RICE INSTALLER
 
@@ -99,37 +99,37 @@ Developer: IR-MB
 https://github.com/Irmb7108/dotfiles
 
 EOF
-            exit 0
-            ;;
-        *)
-            printf 'Unknown argument: %s\n' "$arg" >&2
-            exit 2
-            ;;
-    esac
+    exit 0
+    ;;
+  *)
+    printf 'Unknown argument: %s\n' "$arg" >&2
+    exit 2
+    ;;
+  esac
 done
 
 # ============================================================
 # SAFETY
 # ============================================================
 
-if (( EUID == 0 )); then
-    printf 'ERROR: Do not run as root.\n' >&2
-    exit 1
+if ((EUID == 0)); then
+  printf 'ERROR: Do not run as root.\n' >&2
+  exit 1
 fi
 
 if [[ ! -f /etc/arch-release ]]; then
-    printf 'ERROR: Arch Linux is required.\n' >&2
-    exit 1
+  printf 'ERROR: Arch Linux is required.\n' >&2
+  exit 1
 fi
 
 if [[ -z "${HOME:-}" || "$HOME" == "/" || ! -d "$HOME" ]]; then
-    printf 'ERROR: Invalid HOME directory.\n' >&2
-    exit 1
+  printf 'ERROR: Invalid HOME directory.\n' >&2
+  exit 1
 fi
 
 if [[ ! -t 0 && "$MODE" != "check" ]]; then
-    printf 'ERROR: Interactive terminal required.\n' >&2
-    exit 1
+  printf 'ERROR: Interactive terminal required.\n' >&2
+  exit 1
 fi
 
 # ============================================================
@@ -147,34 +147,34 @@ BOLD=""
 RESET=""
 
 if [[ -t 1 && "${TERM:-dumb}" != "dumb" ]]; then
-    UI_ACTIVE=1
+  UI_ACTIVE=1
 fi
 
-if (( UI_ACTIVE )) && [[ -z "${NO_COLOR:-}" ]]; then
-    RED=$'\033[38;2;255;51;68m'
-    CYAN=$'\033[38;2;37;216;223m'
-    GREEN=$'\033[38;2;57;230;161m'
-    AMBER=$'\033[38;2;255;183;115m'
-    WHITE=$'\033[38;2;220;230;234m'
-    DIM=$'\033[38;2;130;155;166m'
-    BORDER=$'\033[38;2;25;58;67m'
-    BOLD=$'\033[1m'
-    RESET=$'\033[0m'
+if ((UI_ACTIVE)) && [[ -z "${NO_COLOR:-}" ]]; then
+  RED=$'\033[38;2;255;51;68m'
+  CYAN=$'\033[38;2;37;216;223m'
+  GREEN=$'\033[38;2;57;230;161m'
+  AMBER=$'\033[38;2;255;183;115m'
+  WHITE=$'\033[38;2;220;230;234m'
+  DIM=$'\033[38;2;130;155;166m'
+  BORDER=$'\033[38;2;25;58;67m'
+  BOLD=$'\033[1m'
+  RESET=$'\033[0m'
 fi
 
-if (( UI_ACTIVE )); then
-    COLS=$(tput cols 2>/dev/null || printf '80')
+if ((UI_ACTIVE)); then
+  COLS=$(tput cols 2>/dev/null || printf '80')
 
-    if [[ "$COLS" =~ ^[0-9]+$ ]]; then
-        BAR_WIDTH=$((COLS - 18))
+  if [[ "$COLS" =~ ^[0-9]+$ ]]; then
+    BAR_WIDTH=$((COLS - 18))
 
-        if (( BAR_WIDTH > 44 )); then
-            BAR_WIDTH=44
-        elif (( BAR_WIDTH < 16 )); then
-            UI_ACTIVE=0
-            BAR_WIDTH=16
-        fi
+    if ((BAR_WIDTH > 44)); then
+      BAR_WIDTH=44
+    elif ((BAR_WIDTH < 16)); then
+      UI_ACTIVE=0
+      BAR_WIDTH=16
     fi
+  fi
 fi
 
 # ============================================================
@@ -182,10 +182,10 @@ fi
 # ============================================================
 
 log() {
-    if (( ! DRY_RUN )) && [[ -n "$WORKDIR" ]]; then
-        printf '[%s] %s\n' \
-            "$(date '+%F %T')" "$*" >> "$LOG_FILE"
-    fi
+  if ((!DRY_RUN)) && [[ -n "$WORKDIR" ]]; then
+    printf '[%s] %s\n' \
+      "$(date '+%F %T')" "$*" >>"$LOG_FILE"
+  fi
 }
 
 # ============================================================
@@ -193,107 +193,107 @@ log() {
 # ============================================================
 
 repeat_char() {
-    local character="$1"
-    local count="$2"
-    local i
+  local character="$1"
+  local count="$2"
+  local i
 
-    for ((i=0; i<count; i++)); do
-        printf '%s' "$character"
-    done
+  for ((i = 0; i < count; i++)); do
+    printf '%s' "$character"
+  done
 }
 
 elapsed_time() {
-    local elapsed=$((SECONDS - START_TIME))
+  local elapsed=$((SECONDS - START_TIME))
 
-    printf '%02d:%02d:%02d' \
-        "$((elapsed / 3600))" \
-        "$((elapsed % 3600 / 60))" \
-        "$((elapsed % 60))"
+  printf '%02d:%02d:%02d' \
+    "$((elapsed / 3600))" \
+    "$((elapsed % 3600 / 60))" \
+    "$((elapsed % 60))"
 }
 
 clear_panel() {
-    local i
+  local i
 
-    if (( PANEL_VISIBLE && UI_ACTIVE )); then
-        printf '\033[4A'
+  if ((PANEL_VISIBLE && UI_ACTIVE)); then
+    printf '\033[4A'
 
-        for ((i=0; i<4; i++)); do
-            printf '\r\033[2K\n'
-        done
+    for ((i = 0; i < 4; i++)); do
+      printf '\r\033[2K\n'
+    done
 
-        printf '\033[4A'
-    fi
+    printf '\033[4A'
+  fi
 
-    PANEL_VISIBLE=0
+  PANEL_VISIBLE=0
 }
 
 progress() {
-    local current
-    local overall
-    local first
-    local second
-    local first_color="$CYAN"
-    local second_color="$RED"
+  local current
+  local overall
+  local first
+  local second
+  local first_color="$CYAN"
+  local second_color="$RED"
 
-    (( UI_ACTIVE )) || return 0
+  ((UI_ACTIVE)) || return 0
 
-    current=$((TASK_DONE * 100 / TASK_TOTAL))
-    overall=$(((FINISHED_JOBS * 100 + current) / TOTAL_JOBS))
+  current=$((TASK_DONE * 100 / TASK_TOTAL))
+  overall=$(((FINISHED_JOBS * 100 + current) / TOTAL_JOBS))
 
-    (( current > 100 )) && current=100
-    (( overall > 100 )) && overall=100
+  ((current > 100)) && current=100
+  ((overall > 100)) && overall=100
 
-    first=$((current * BAR_WIDTH / 100))
-    second=$((overall * BAR_WIDTH / 100))
+  first=$((current * BAR_WIDTH / 100))
+  second=$((overall * BAR_WIDTH / 100))
 
-    if (( current == 100 )); then
-        first_color="$GREEN"
-    fi
+  if ((current == 100)); then
+    first_color="$GREEN"
+  fi
 
-    if (( overall == 100 )); then
-        second_color="$GREEN"
-    fi
+  if ((overall == 100)); then
+    second_color="$GREEN"
+  fi
 
-    clear_panel
+  clear_panel
 
-    printf '  %sCURRENT TASK%s  %s%d/%d%s\n' \
-        "$WHITE" "$RESET" "$DIM" \
-        "$TASK_DONE" "$TASK_TOTAL" "$RESET"
+  printf '  %sCURRENT TASK%s  %s%d/%d%s\n' \
+    "$WHITE" "$RESET" "$DIM" \
+    "$TASK_DONE" "$TASK_TOTAL" "$RESET"
 
-    printf '  %s' "$first_color"
+  printf '  %s' "$first_color"
 
-    repeat_char "━" "$first"
+  repeat_char "━" "$first"
 
-    if (( first < BAR_WIDTH )); then
-        printf '╸%s' "$BORDER"
-        repeat_char "─" "$((BAR_WIDTH - first - 1))"
-    fi
+  if ((first < BAR_WIDTH)); then
+    printf '╸%s' "$BORDER"
+    repeat_char "─" "$((BAR_WIDTH - first - 1))"
+  fi
 
-    printf '%s %3d%%\n' "$RESET" "$current"
+  printf '%s %3d%%\n' "$RESET" "$current"
 
-    printf '  %sOVERALL%s  %s%s%s\n' \
-        "$WHITE" "$RESET" "$DIM" \
-        "$(elapsed_time)" "$RESET"
+  printf '  %sOVERALL%s  %s%s%s\n' \
+    "$WHITE" "$RESET" "$DIM" \
+    "$(elapsed_time)" "$RESET"
 
-    printf '  %s▕%s' "$DIM" "$second_color"
+  printf '  %s▕%s' "$DIM" "$second_color"
 
-    repeat_char "█" "$second"
+  repeat_char "█" "$second"
 
-    printf '%s' "$BORDER"
+  printf '%s' "$BORDER"
 
-    repeat_char "░" "$((BAR_WIDTH - second))"
+  repeat_char "░" "$((BAR_WIDTH - second))"
 
-    printf '%s▏%s %3d%%\n' "$DIM" "$RESET" "$overall"
+  printf '%s▏%s %3d%%\n' "$DIM" "$RESET" "$overall"
 
-    PANEL_VISIBLE=1
+  PANEL_VISIBLE=1
 }
 
 tick() {
-    if (( TASK_DONE < TASK_TOTAL )); then
-        (( TASK_DONE += 1 ))
-    fi
+  if ((TASK_DONE < TASK_TOTAL)); then
+    ((TASK_DONE += 1))
+  fi
 
-    progress
+  progress
 }
 
 # ============================================================
@@ -301,45 +301,45 @@ tick() {
 # ============================================================
 
 start_spinner() {
-    local text="$1"
+  local text="$1"
 
-    clear_panel
+  clear_panel
 
-    if (( ! UI_ACTIVE || DRY_RUN )); then
-        printf '  %s●%s  %s\n' "$CYAN" "$RESET" "$text"
-        return 0
-    fi
+  if ((!UI_ACTIVE || DRY_RUN)); then
+    printf '  %s●%s  %s\n' "$CYAN" "$RESET" "$text"
+    return 0
+  fi
 
-    (
-        trap 'exit 0' TERM INT
+  (
+    trap 'exit 0' TERM INT
 
-        frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
-        index=0
+    frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+    index=0
 
-        while true; do
-            printf '\r\033[2K  %s%s%s  %s' \
-                "$CYAN" "${frames[index]}" "$RESET" "$text"
+    while true; do
+      printf '\r\033[2K  %s%s%s  %s' \
+        "$CYAN" "${frames[index]}" "$RESET" "$text"
 
-            index=$(((index + 1) % 10))
-            sleep 0.14
-        done
-    ) &
+      index=$(((index + 1) % 10))
+      sleep 0.14
+    done
+  ) &
 
-    SPINNER_PID=$!
+  SPINNER_PID=$!
 }
 
 stop_spinner() {
-    if [[ -n "$SPINNER_PID" ]]; then
+  if [[ -n "$SPINNER_PID" ]]; then
 
-        kill "$SPINNER_PID" 2>/dev/null || true
-        wait "$SPINNER_PID" 2>/dev/null || true
+    kill "$SPINNER_PID" 2>/dev/null || true
+    wait "$SPINNER_PID" 2>/dev/null || true
 
-        SPINNER_PID=""
+    SPINNER_PID=""
 
-        if (( UI_ACTIVE )); then
-            printf '\r\033[2K'
-        fi
+    if ((UI_ACTIVE)); then
+      printf '\r\033[2K'
     fi
+  fi
 }
 
 # ============================================================
@@ -347,85 +347,85 @@ stop_spinner() {
 # ============================================================
 
 info() {
-    clear_panel
-    printf '  %s●%s  %s\n' "$CYAN" "$RESET" "$*"
-    log "INFO: $*"
+  clear_panel
+  printf '  %s●%s  %s\n' "$CYAN" "$RESET" "$*"
+  log "INFO: $*"
 }
 
 ok() {
-    clear_panel
+  clear_panel
 
-    if (( DRY_RUN )); then
-        printf '  %s◇%s  %s\n' "$CYAN" "$RESET" "$*"
-    else
-        printf '  %s✓%s  %s\n' "$GREEN" "$RESET" "$*"
-        log "OK: $*"
-    fi
+  if ((DRY_RUN)); then
+    printf '  %s◇%s  %s\n' "$CYAN" "$RESET" "$*"
+  else
+    printf '  %s✓%s  %s\n' "$GREEN" "$RESET" "$*"
+    log "OK: $*"
+  fi
 }
 
 warn() {
-    clear_panel
-    printf '  %s!%s  %s\n' "$AMBER" "$RESET" "$*"
-    log "WARN: $*"
+  clear_panel
+  printf '  %s!%s  %s\n' "$AMBER" "$RESET" "$*"
+  log "WARN: $*"
 }
 
 fail() {
-    clear_panel
-    FAILED+=("$*")
-    printf '  %s✗%s  %s\n' "$RED" "$RESET" "$*" >&2
-    log "FAIL: $*"
+  clear_panel
+  FAILED+=("$*")
+  printf '  %s✗%s  %s\n' "$RED" "$RESET" "$*" >&2
+  log "FAIL: $*"
 }
 
 skip() {
-    clear_panel
-    SKIPPED+=("$*")
-    printf '  %s─%s  %s\n' "$DIM" "$RESET" "$*"
-    log "SKIP: $*"
+  clear_panel
+  SKIPPED+=("$*")
+  printf '  %s─%s  %s\n' "$DIM" "$RESET" "$*"
+  log "SKIP: $*"
 }
 
 fatal() {
-    fail "$*"
-    exit 1
+  fail "$*"
+  exit 1
 }
 
 run() {
-    clear_panel
+  clear_panel
 
-    if (( DRY_RUN )); then
-        printf '     %s[PLAN]%s ' "$DIM" "$RESET"
-        printf '%q ' "$@"
-        printf '\n'
-        return 0
-    fi
+  if ((DRY_RUN)); then
+    printf '     %s[PLAN]%s ' "$DIM" "$RESET"
+    printf '%q ' "$@"
+    printf '\n'
+    return 0
+  fi
 
-    "$@"
+  "$@"
 }
 
 quiet_run() {
-    local text="$1"
-    local rc
+  local text="$1"
+  local rc
 
-    shift
+  shift
 
-    if (( DRY_RUN )); then
-        info "Would run: $text"
-        return 0
-    fi
+  if ((DRY_RUN)); then
+    info "Would run: $text"
+    return 0
+  fi
 
-    start_spinner "$text"
+  start_spinner "$text"
 
-    "$@" >> "$LOG_FILE" 2>&1
-    rc=$?
+  "$@" >>"$LOG_FILE" 2>&1
+  rc=$?
 
-    stop_spinner
+  stop_spinner
 
-    if (( rc == 0 )); then
-        ok "$text"
-    else
-        warn "$text failed. Check the installation log."
-    fi
+  if ((rc == 0)); then
+    ok "$text"
+  else
+    warn "$text failed. Check the installation log."
+  fi
 
-    return "$rc"
+  return "$rc"
 }
 
 # ============================================================
@@ -433,20 +433,20 @@ quiet_run() {
 # ============================================================
 
 cleanup() {
-    stop_spinner
-    clear_panel
+  stop_spinner
+  clear_panel
 
-    if (( DRY_RUN )); then
-        return 0
-    fi
+  if ((DRY_RUN)); then
+    return 0
+  fi
 
-    if [[ -n "$WORKDIR" &&
-          "$WORKDIR" == /tmp/irmb-rice.* &&
-          -d "$WORKDIR" &&
-          ! -L "$WORKDIR" ]]; then
+  if [[ -n "$WORKDIR" &&
+    "$WORKDIR" == /tmp/irmb-rice.* &&
+    -d "$WORKDIR" &&
+    ! -L "$WORKDIR" ]]; then
 
-        rm -rf -- "$WORKDIR"
-    fi
+    rm -rf -- "$WORKDIR"
+  fi
 }
 
 trap cleanup EXIT
@@ -458,36 +458,36 @@ trap 'exit 143' TERM
 # ============================================================
 
 confirm() {
-    local question="$1"
-    local default="${2:-Y}"
-    local options="[Y/n]"
-    local answer
+  local question="$1"
+  local default="${2:-Y}"
+  local options="[Y/n]"
+  local answer
 
-    clear_panel
+  clear_panel
 
-    if [[ "$default" == "N" ]]; then
-        options="[y/N]"
+  if [[ "$default" == "N" ]]; then
+    options="[y/N]"
+  fi
+
+  while true; do
+
+    printf '\n  %s❯%s %s %s%s%s ' \
+      "$CYAN" "$RESET" "$question" \
+      "$DIM" "$options" "$RESET"
+
+    if ! read -r answer; then
+      printf '\n'
+      exit 1
     fi
 
-    while true; do
+    answer="${answer:-$default}"
 
-        printf '\n  %s❯%s %s %s%s%s ' \
-            "$CYAN" "$RESET" "$question" \
-            "$DIM" "$options" "$RESET"
-
-        if ! read -r answer; then
-            printf '\n'
-            exit 1
-        fi
-
-        answer="${answer:-$default}"
-
-        case "${answer,,}" in
-            y|yes) return 0 ;;
-            n|no) return 1 ;;
-            *) warn "Please enter y or n." ;;
-        esac
-    done
+    case "${answer,,}" in
+    y | yes) return 0 ;;
+    n | no) return 1 ;;
+    *) warn "Please enter y or n." ;;
+    esac
+  done
 }
 
 # ============================================================
@@ -495,106 +495,106 @@ confirm() {
 # ============================================================
 
 line() {
-    clear_panel
+  clear_panel
 
-    printf '%s  ─────────────────────────────────────────────────────%s\n' \
-        "$BORDER" "$RESET"
+  printf '%s  ─────────────────────────────────────────────────────%s\n' \
+    "$BORDER" "$RESET"
 }
 
 banner() {
-    printf '\n%s' "$BOLD"
+  printf '\n%s' "$BOLD"
 
-    printf '%s   _____ _____        %s__  __ ____\n' "$RED" "$CYAN"
-    printf '%s  |_   _|  __ \\      %s|  \\/  |  _ \\\n' "$RED" "$CYAN"
-    printf '%s    | | | |__) |%s_____%s| \\  / | |_) |\n' "$RED" "$DIM" "$CYAN"
-    printf '%s    | | |  _  /%s______%s| |\\/| |  _ <\n' "$RED" "$DIM" "$CYAN"
-    printf '%s   _| |_| | \\ \\      %s| |  | | |_) |\n' "$RED" "$CYAN"
-    printf '%s  |_____|_|  \\_\\     %s|_|  |_|____/\n' "$RED" "$CYAN"
+  printf '%s   _____ _____        %s__  __ ____\n' "$RED" "$CYAN"
+  printf '%s  |_   _|  __ \\      %s|  \\/  |  _ \\\n' "$RED" "$CYAN"
+  printf '%s    | | | |__) |%s_____%s| \\  / | |_) |\n' "$RED" "$DIM" "$CYAN"
+  printf '%s    | | |  _  /%s______%s| |\\/| |  _ <\n' "$RED" "$DIM" "$CYAN"
+  printf '%s   _| |_| | \\ \\      %s| |  | | |_) |\n' "$RED" "$CYAN"
+  printf '%s  |_____|_|  \\_\\     %s|_|  |_|____/\n' "$RED" "$CYAN"
 
-    printf '%s\n' "$RESET"
+  printf '%s\n' "$RESET"
 
-    printf '  %sR I C E   I N S T A L L E R%s\n' \
-        "$WHITE" "$RESET"
+  printf '  %sR I C E   I N S T A L L E R%s\n' \
+    "$WHITE" "$RESET"
 
-    line
+  line
 
-    printf '\n  %sArch Linux Personal Environment Installer%s\n\n' \
-        "$CYAN" "$RESET"
+  printf '\n  %sArch Linux Personal Environment Installer%s\n\n' \
+    "$CYAN" "$RESET"
 
-    printf '  %sAutomated installation of system dependencies,\n' "$DIM"
-    printf '  applications, personal dotfiles, LazyVim and\n'
-    printf '  the IR-MB KDE Plasma desktop collection.%s\n\n' "$RESET"
+  printf '  %sAutomated installation of system dependencies,\n' "$DIM"
+  printf '  applications, personal dotfiles, LazyVim and\n'
+  printf '  the IR-MB KDE Plasma desktop collection.%s\n\n' "$RESET"
 
-    printf '  %-15s %sIR-MB%s\n' \
-        "Developer" "$RED" "$RESET"
+  printf '  %-15s %sIR-MB%s\n' \
+    "Developer" "$RED" "$RESET"
 
-    printf '  %-15s %sgithub.com/Irmb7108/dotfiles%s\n' \
-        "GitHub" "$CYAN" "$RESET"
+  printf '  %-15s %sgithub.com/Irmb7108/dotfiles%s\n' \
+    "GitHub" "$CYAN" "$RESET"
 
-    printf '  %-15s %sv%s%s\n\n' \
-        "Version" "$WHITE" "$VERSION" "$RESET"
+  printf '  %-15s %sv%s%s\n\n' \
+    "Version" "$WHITE" "$VERSION" "$RESET"
 
-    line
+  line
 
-    if (( DRY_RUN )); then
-        printf '\n  %s◇  INSTALLATION PREVIEW%s\n' \
-            "$AMBER" "$RESET"
-    fi
+  if ((DRY_RUN)); then
+    printf '\n  %s◇  INSTALLATION PREVIEW%s\n' \
+      "$AMBER" "$RESET"
+  fi
 }
 
 section() {
-    clear_panel
+  clear_panel
 
-    printf '\n  %s%s%s   %s%s%s\n' \
-        "$RED" "$1" "$RESET" "$CYAN" "$2" "$RESET"
+  printf '\n  %s%s%s   %s%s%s\n' \
+    "$RED" "$1" "$RESET" "$CYAN" "$2" "$RESET"
 
-    line
-    printf '\n'
+  line
+  printf '\n'
 
-    log "SECTION: $2"
+  log "SECTION: $2"
 }
 
 card() {
-    local number="$1"
-    local title="$2"
-    local description="$3"
-    local type="$4"
-    local repo="$5"
+  local number="$1"
+  local title="$2"
+  local description="$3"
+  local type="$4"
+  local repo="$5"
 
-    clear_panel
+  clear_panel
 
-    printf '\n'
-    printf '  %s╭─ %s ────────────────────────────────────────────╮%s\n' \
-        "$BORDER" "$number" "$RESET"
+  printf '\n'
+  printf '  %s╭─ %s ────────────────────────────────────────────╮%s\n' \
+    "$BORDER" "$number" "$RESET"
 
-    printf '  %s│%s %-47s %s│%s\n' \
-        "$BORDER" "$RESET" "" "$BORDER" "$RESET"
+  printf '  %s│%s %-47s %s│%s\n' \
+    "$BORDER" "$RESET" "" "$BORDER" "$RESET"
 
-    printf '  %s│%s %s%-47s%s %s│%s\n' \
-        "$BORDER" "$RESET" "$CYAN" "$title" \
-        "$RESET" "$BORDER" "$RESET"
+  printf '  %s│%s %s%-47s%s %s│%s\n' \
+    "$BORDER" "$RESET" "$CYAN" "$title" \
+    "$RESET" "$BORDER" "$RESET"
 
-    printf '  %s│%s %s%-47s%s %s│%s\n' \
-        "$BORDER" "$RESET" "$DIM" "$description" \
-        "$RESET" "$BORDER" "$RESET"
+  printf '  %s│%s %s%-47s%s %s│%s\n' \
+    "$BORDER" "$RESET" "$DIM" "$description" \
+    "$RESET" "$BORDER" "$RESET"
 
-    printf '  %s│%s %-47s %s│%s\n' \
-        "$BORDER" "$RESET" "" "$BORDER" "$RESET"
+  printf '  %s│%s %-47s %s│%s\n' \
+    "$BORDER" "$RESET" "" "$BORDER" "$RESET"
 
-    printf '  %s│%s %-12s %-34s %s│%s\n' \
-        "$BORDER" "$RESET" "Type" "$type" "$BORDER" "$RESET"
+  printf '  %s│%s %-12s %-34s %s│%s\n' \
+    "$BORDER" "$RESET" "Type" "$type" "$BORDER" "$RESET"
 
-    printf '  %s│%s %-12s %-34s %s│%s\n' \
-        "$BORDER" "$RESET" "Developer" "IR-MB" "$BORDER" "$RESET"
+  printf '  %s│%s %-12s %-34s %s│%s\n' \
+    "$BORDER" "$RESET" "Developer" "IR-MB" "$BORDER" "$RESET"
 
-    printf '  %s│%s %-12s %-34s %s│%s\n' \
-        "$BORDER" "$RESET" "Repository" "$repo" "$BORDER" "$RESET"
+  printf '  %s│%s %-12s %-34s %s│%s\n' \
+    "$BORDER" "$RESET" "Repository" "$repo" "$BORDER" "$RESET"
 
-    printf '  %s│%s %-47s %s│%s\n' \
-        "$BORDER" "$RESET" "" "$BORDER" "$RESET"
+  printf '  %s│%s %-47s %s│%s\n' \
+    "$BORDER" "$RESET" "" "$BORDER" "$RESET"
 
-    printf '  %s╰─────────────────────────────────────────────────╯%s\n' \
-        "$BORDER" "$RESET"
+  printf '  %s╰─────────────────────────────────────────────────╯%s\n' \
+    "$BORDER" "$RESET"
 }
 
 # ============================================================
@@ -602,72 +602,72 @@ card() {
 # ============================================================
 
 job() {
-    local name="$1"
-    local steps="$2"
-    local result=0
+  local name="$1"
+  local steps="$2"
+  local result=0
 
-    shift 2
+  shift 2
 
-    TASK_TOTAL="$steps"
-    TASK_DONE=0
+  TASK_TOTAL="$steps"
+  TASK_DONE=0
 
-    STATUS["$name"]="RUNNING"
+  STATUS["$name"]="RUNNING"
 
-    log "START: $name"
+  log "START: $name"
 
+  progress
+
+  "$@" || result=$?
+
+  if ((result != 0)); then
+
+    STATUS["$name"]="FAILED"
+    fail "$name"
+
+  elif [[ "${STATUS[$name]}" == "PRESERVED" ]]; then
+
+    skip "$name preserved."
+
+  elif ((DRY_RUN)); then
+
+    STATUS["$name"]="PLANNED"
+    TASK_DONE="$TASK_TOTAL"
     progress
 
-    "$@" || result=$?
+  else
 
-    if (( result != 0 )); then
+    STATUS["$name"]="COMPLETED"
+    TASK_DONE="$TASK_TOTAL"
+    progress
 
-        STATUS["$name"]="FAILED"
-        fail "$name"
+  fi
 
-    elif [[ "${STATUS[$name]}" == "PRESERVED" ]]; then
+  clear_panel
 
-        skip "$name preserved."
+  ((FINISHED_JOBS += 1))
 
-    elif (( DRY_RUN )); then
+  case "${STATUS[$name]}" in
+  COMPLETED)
+    ok "$name completed."
+    ;;
+  PLANNED)
+    info "$name planned."
+    ;;
+  esac
 
-        STATUS["$name"]="PLANNED"
-        TASK_DONE="$TASK_TOTAL"
-        progress
+  log "END: $name — ${STATUS[$name]}"
 
-    else
-
-        STATUS["$name"]="COMPLETED"
-        TASK_DONE="$TASK_TOTAL"
-        progress
-
-    fi
-
-    clear_panel
-
-    (( FINISHED_JOBS += 1 ))
-
-    case "${STATUS[$name]}" in
-        COMPLETED)
-            ok "$name completed."
-            ;;
-        PLANNED)
-            info "$name planned."
-            ;;
-    esac
-
-    log "END: $name — ${STATUS[$name]}"
-
-    return "$result"
+  return "$result"
 }
 
 skip_job() {
-    local name="$1"
+  local name="$1"
 
-    STATUS["$name"]="SKIPPED"
+  STATUS["$name"]="SKIPPED"
 
-    skip "$name"
+  skip "$name"
 
-    (( FINISHED_JOBS += 1 ))
+  ((FINISHED_JOBS += 1))
 }
 
 # ============================================================
@@ -675,11 +675,11 @@ skip_job() {
 # ============================================================
 
 system_update() {
-    info "Synchronizing Arch Linux repositories..."
+  info "Synchronizing Arch Linux repositories..."
 
-    run sudo pacman -Syu || return 1
+  run sudo pacman -Syu || return 1
 
-    tick
+  tick
 }
 
 # ============================================================
@@ -687,67 +687,67 @@ system_update() {
 # ============================================================
 
 core_packages=(
-    base-devel
-    git
-    curl
-    wget
-    rsync
-    python
-    python-pip
-    file
-    tar
-    gzip
-    xz
-    unzip
-    fontconfig
-    fish
-    ghostty
-    wezterm
-    alacritty
-    neovim
-    ripgrep
-    fd
-    fzf
+  base-devel
+  git
+  curl
+  wget
+  rsync
+  python
+  python-pip
+  file
+  tar
+  gzip
+  xz
+  unzip
+  fontconfig
+  fish
+  ghostty
+  wezterm
+  alacritty
+  neovim
+  ripgrep
+  fd
+  fzf
 )
 
 install_core() {
-    local pkg
-    local missing=()
+  local pkg
+  local missing=()
 
-    for pkg in "${core_packages[@]}"; do
+  for pkg in "${core_packages[@]}"; do
 
-        if pacman -Qq "$pkg" >/dev/null 2>&1; then
-            EXISTING+=("$pkg")
-            info "Already installed: $pkg"
-        else
-            missing+=("$pkg")
-        fi
-
-    done
-
-    if (( ${#missing[@]} > 0 )); then
-
-        run sudo pacman -S \
-            --needed \
-            --noconfirm \
-            "${missing[@]}" || return 1
+    if pacman -Qq "$pkg" >/dev/null 2>&1; then
+      EXISTING+=("$pkg")
+      info "Already installed: $pkg"
+    else
+      missing+=("$pkg")
     fi
 
-    for pkg in "${missing[@]}"; do
+  done
 
-        if (( DRY_RUN )); then
-            PLANNED+=("$pkg")
-        elif pacman -Qq "$pkg" >/dev/null 2>&1; then
-            INSTALLED+=("$pkg")
-        else
-            warn "Missing dependency: $pkg"
-            return 1
-        fi
-    done
+  if ((${#missing[@]} > 0)); then
 
-    for pkg in "${core_packages[@]}"; do
-        tick
-    done
+    run sudo pacman -S \
+      --needed \
+      --noconfirm \
+      "${missing[@]}" || return 1
+  fi
+
+  for pkg in "${missing[@]}"; do
+
+    if ((DRY_RUN)); then
+      PLANNED+=("$pkg")
+    elif pacman -Qq "$pkg" >/dev/null 2>&1; then
+      INSTALLED+=("$pkg")
+    else
+      warn "Missing dependency: $pkg"
+      return 1
+    fi
+  done
+
+  for pkg in "${core_packages[@]}"; do
+    tick
+  done
 }
 
 # ============================================================
@@ -755,96 +755,96 @@ install_core() {
 # ============================================================
 
 detect_aur_helper() {
-    local helper
+  local helper
 
-    if [[ -n "${AUR_HELPER:-}" ]] && command -v "$AUR_HELPER" >/dev/null 2>&1; then
-        YAY_AVAILABLE=1
-        return 0
+  if [[ -n "${AUR_HELPER:-}" ]] && command -v "$AUR_HELPER" >/dev/null 2>&1; then
+    YAY_AVAILABLE=1
+    return 0
+  fi
+
+  for helper in yay paru; do
+    if command -v "$helper" >/dev/null 2>&1; then
+      AUR_HELPER="$helper"
+      YAY_AVAILABLE=1
+      return 0
     fi
+  done
 
-    for helper in yay paru; do
-        if command -v "$helper" >/dev/null 2>&1; then
-            AUR_HELPER="$helper"
-            YAY_AVAILABLE=1
-            return 0
-        fi
-    done
-
-    return 1
+  return 1
 }
 
 install_yay() {
-    if detect_aur_helper; then
-        STATUS["AUR Helper"]="PRESERVED"
-        info "Detected AUR helper: $AUR_HELPER"
-        return 0
-    fi
+  if detect_aur_helper; then
+    STATUS["AUR Helper"]="PRESERVED"
+    info "Detected AUR helper: $AUR_HELPER"
+    return 0
+  fi
 
-    tick
+  tick
 
-    info "No supported AUR helper detected."
+  info "No supported AUR helper detected."
 
-    if (( DRY_RUN )); then
-        AUR_HELPER="yay"
-        YAY_AVAILABLE=1
-
-        info "Would download and review yay-bin."
-        tick
-        info "Would build yay-bin after approval."
-        tick
-
-        return 0
-    fi
-
-    quiet_run \
-        "Downloading yay-bin" \
-        git clone \
-        --depth=1 \
-        https://aur.archlinux.org/yay-bin.git \
-        "$WORKDIR/yay-bin" || {
-            warn "Unable to download yay-bin."
-            return 1
-        }
-
-    tick
-    clear_panel
-
-    [[ -f "$WORKDIR/yay-bin/PKGBUILD" ]] ||
-        return 1
-
-    cat "$WORKDIR/yay-bin/PKGBUILD" ||
-        return 1
-
-    warn "Review the AUR package before building."
-    warn "Declining will leave AUR packages unavailable."
-
-    if ! confirm "Build the reviewed yay-bin package?" "N"; then
-        warn "AUR helper installation declined by user."
-        return 1
-    fi
-
-    info "Building yay-bin..."
-
-    (
-        cd "$WORKDIR/yay-bin" || exit 1
-        makepkg -si --needed
-    ) 2>&1 | tee -a "$LOG_FILE" || {
-        warn "makepkg failed. See installation log."
-        return 1
-    }
-
-    if ! command -v yay >/dev/null 2>&1; then
-        warn "yay executable was not found after installation."
-        return 1
-    fi
-
+  if ((DRY_RUN)); then
     AUR_HELPER="yay"
     YAY_AVAILABLE=1
 
+    info "Would download and review yay-bin."
+    tick
+    info "Would build yay-bin after approval."
     tick
 
-    ok "AUR helper installed: yay"
     return 0
+  fi
+
+  quiet_run \
+    "Downloading yay-bin" \
+    git clone \
+    --depth=1 \
+    https://aur.archlinux.org/yay-bin.git \
+    "$WORKDIR/yay-bin" || {
+    warn "Unable to download yay-bin."
+    return 1
+  }
+
+  tick
+  clear_panel
+
+  [[ -f "$WORKDIR/yay-bin/PKGBUILD" ]] ||
+    return 1
+
+  cat "$WORKDIR/yay-bin/PKGBUILD" ||
+    return 1
+
+  warn "Review the AUR package before building."
+  warn "Declining will leave AUR packages unavailable."
+
+  if ! confirm "Build the reviewed yay-bin package?" "N"; then
+    warn "AUR helper installation declined by user."
+    return 1
+  fi
+
+  info "Building yay-bin..."
+
+  (
+    cd "$WORKDIR/yay-bin" || exit 1
+    makepkg -si --needed
+  ) 2>&1 | tee -a "$LOG_FILE" || {
+    warn "makepkg failed. See installation log."
+    return 1
+  }
+
+  if ! command -v yay >/dev/null 2>&1; then
+    warn "yay executable was not found after installation."
+    return 1
+  fi
+
+  AUR_HELPER="yay"
+  YAY_AVAILABLE=1
+
+  tick
+
+  ok "AUR helper installed: yay"
+  return 0
 }
 
 # ============================================================
@@ -852,181 +852,181 @@ install_yay() {
 # ============================================================
 
 packages=(
-    go
-    firefox
-    zsh
-    psmisc
-    bat
-    man-db
-    nomacs
-    starship
-    net-tools
-    sublime-text-4
-    lolcat
-    tmux
-    htop
-    eza
-    gimp
-    key-mon
-    viewnior
+  go
+  firefox
+  zsh
+  psmisc
+  bat
+  man-db
+  nomacs
+  starship
+  net-tools
+  sublime-text-4
+  lolcat
+  tmux
+  htop
+  eza
+  gimp
+  key-mon
+  viewnior
 
-    kitty
-    haruna
-    konsole
-    rofi
+  kitty
+  haruna
+  konsole
+  rofi
 
-    harmonoid-bin
-    spotify
-    tabby-bin
-    discord
+  harmonoid-bin
+  spotify
+  tabby-bin
+  discord
 
-    gedit
-    vlc
-    figlet
-    ipython
-    feh
+  gedit
+  vlc
+  figlet
+  ipython
+  feh
 
-    audacious
-    mpd
-    ncmpcpp
-    atril
-    engrampa
-    freetube-bin
-    tty-clock
-    nodejs
-    npm
+  audacious
+  mpd
+  ncmpcpp
+  atril
+  engrampa
+  freetube-bin
+  tty-clock
+  nodejs
+  npm
 
-    karing-bin
-    xclip
-    xsel
-    throne-bin
-    wl-clipboard
+  karing-bin
+  xclip
+  xsel
+  throne-bin
+  wl-clipboard
 
-    expac
-    wireless-regdb
-    reflector
-    lm_sensors
-    ps_mem
+  expac
+  wireless-regdb
+  reflector
+  lm_sensors
+  ps_mem
 
-    cmake
-    python-pynvim
-    tree-sitter-cli
-    lazygit
+  cmake
+  python-pynvim
+  tree-sitter-cli
+  lazygit
 )
 
 install_packages() {
-    local official=()
-    local aur=()
-    local pkg
-    local errors=0
+  local official=()
+  local aur=()
+  local pkg
+  local errors=0
 
-    info "Detecting installed applications..."
+  info "Detecting installed applications..."
 
-    for pkg in "${packages[@]}"; do
+  for pkg in "${packages[@]}"; do
 
-        if pacman -Qq "$pkg" >/dev/null 2>&1; then
+    if pacman -Qq "$pkg" >/dev/null 2>&1; then
 
-            EXISTING+=("$pkg")
+      EXISTING+=("$pkg")
 
-            clear_panel
+      clear_panel
 
-            printf '  %s●%s  %-28s %sExisting%s\n' \
-                "$DIM" "$RESET" "$pkg" "$DIM" "$RESET"
+      printf '  %s●%s  %-28s %sExisting%s\n' \
+        "$DIM" "$RESET" "$pkg" "$DIM" "$RESET"
 
-            tick
+      tick
 
-        elif pacman -Si "$pkg" >/dev/null 2>&1; then
+    elif pacman -Si "$pkg" >/dev/null 2>&1; then
 
-            official+=("$pkg")
+      official+=("$pkg")
 
-        else
+    else
 
-            aur+=("$pkg")
+      aur+=("$pkg")
 
-        fi
-    done
+    fi
+  done
 
-    info "Official packages: ${#official[@]}"
-    info "AUR candidates: ${#aur[@]}"
+  info "Official packages: ${#official[@]}"
+  info "AUR candidates: ${#aur[@]}"
 
-    if (( ${#official[@]} > 0 )); then
+  if ((${#official[@]} > 0)); then
 
-        if ! run sudo pacman -S \
+    if ! run sudo pacman -S \
+      --needed \
+      --noconfirm \
+      "${official[@]}"; then
+
+      warn "Retrying missing packages individually."
+
+      for pkg in "${official[@]}"; do
+
+        if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
+
+          run sudo pacman -S \
             --needed \
             --noconfirm \
-            "${official[@]}"; then
-
-            warn "Retrying missing packages individually."
-
-            for pkg in "${official[@]}"; do
-
-                if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
-
-                    run sudo pacman -S \
-                        --needed \
-                        --noconfirm \
-                        "$pkg" || true
-                fi
-            done
-
+            "$pkg" || true
         fi
+      done
 
-        for pkg in "${official[@]}"; do
-
-            if (( DRY_RUN )); then
-
-                PLANNED+=("$pkg")
-                info "Would install: $pkg"
-
-            elif pacman -Qq "$pkg" >/dev/null 2>&1; then
-
-                INSTALLED+=("$pkg")
-                ok "$pkg"
-
-            else
-
-                fail "Package: $pkg"
-                errors=1
-
-            fi
-
-            tick
-
-        done
     fi
 
-    for pkg in "${aur[@]}"; do
+    for pkg in "${official[@]}"; do
 
-        if (( ! YAY_AVAILABLE )) && ! detect_aur_helper; then
+      if ((DRY_RUN)); then
 
-            fail "$pkg — AUR helper unavailable"
-            errors=1
-            tick
-            continue
-        fi
+        PLANNED+=("$pkg")
+        info "Would install: $pkg"
 
-        if (( DRY_RUN )); then
+      elif pacman -Qq "$pkg" >/dev/null 2>&1; then
 
-            PLANNED+=("$pkg")
-            info "Would request AUR package: $pkg"
+        INSTALLED+=("$pkg")
+        ok "$pkg"
 
-        elif [[ -n "${AUR_HELPER:-}" ]] && run "$AUR_HELPER" -S --needed "$pkg" &&
-            pacman -Qq "$pkg" >/dev/null 2>&1; then
+      else
 
-            INSTALLED+=("$pkg")
-            ok "$pkg"
+        fail "Package: $pkg"
+        errors=1
 
-        else
+      fi
 
-            fail "Package: $pkg"
-            errors=1
+      tick
 
-        fi
-
-        tick
     done
+  fi
 
-    return "$errors"
+  for pkg in "${aur[@]}"; do
+
+    if ((!YAY_AVAILABLE)) && ! detect_aur_helper; then
+
+      fail "$pkg — AUR helper unavailable"
+      errors=1
+      tick
+      continue
+    fi
+
+    if ((DRY_RUN)); then
+
+      PLANNED+=("$pkg")
+      info "Would request AUR package: $pkg"
+
+    elif [[ -n "${AUR_HELPER:-}" ]] && run "$AUR_HELPER" -S --needed "$pkg" &&
+      pacman -Qq "$pkg" >/dev/null 2>&1; then
+
+      INSTALLED+=("$pkg")
+      ok "$pkg"
+
+    else
+
+      fail "Package: $pkg"
+      errors=1
+
+    fi
+
+    tick
+  done
+
+  return "$errors"
 }
 
 # ============================================================
@@ -1034,14 +1034,14 @@ install_packages() {
 # ============================================================
 
 download() {
-    curl -fsSL \
-        --retry 3 \
-        --connect-timeout 20 \
-        --proto '=https' \
-        --proto-redir '=https' \
-        --output "$2" "$1" || return 1
+  curl -fsSL \
+    --retry 3 \
+    --connect-timeout 20 \
+    --proto '=https' \
+    --proto-redir '=https' \
+    --output "$2" "$1" || return 1
 
-    [[ -s "$2" ]]
+  [[ -s "$2" ]]
 }
 
 # ============================================================
@@ -1049,95 +1049,95 @@ download() {
 # ============================================================
 
 install_telegram() {
-    local target="$DATA_HOME/Telegram"
-    local archive="$WORKDIR/telegram.tar.xz"
-    local extract="$WORKDIR/telegram-extract"
-    local launcher="$DESKTOP_HOME/telegram.desktop"
-    local binary="$BIN_HOME/telegram"
+  local target="$DATA_HOME/Telegram"
+  local archive="$WORKDIR/telegram.tar.xz"
+  local extract="$WORKDIR/telegram-extract"
+  local launcher="$DESKTOP_HOME/telegram.desktop"
+  local binary="$BIN_HOME/telegram"
 
-    if command -v telegram-desktop >/dev/null 2>&1 ||
-       [[ -e "$target" || -L "$target" ||
-          -e "$launcher" || -L "$launcher" ||
-          -e "$binary" || -L "$binary" ]]; then
+  if command -v telegram-desktop >/dev/null 2>&1 ||
+    [[ -e "$target" || -L "$target" ||
+      -e "$launcher" || -L "$launcher" ||
+      -e "$binary" || -L "$binary" ]]; then
 
-        STATUS["Telegram Desktop"]="PRESERVED"
-        return 0
+    STATUS["Telegram Desktop"]="PRESERVED"
+    return 0
+  fi
+
+  tick
+
+  quiet_run \
+    "Downloading Telegram Desktop" \
+    download \
+    "https://telegram.org/dl/desktop/linux" \
+    "$archive" || {
+
+    warn "Official Telegram download unavailable."
+
+    if confirm "Install telegram-desktop from Arch repositories?"; then
+
+      run sudo pacman -S \
+        --needed \
+        telegram-desktop || return 1
+
+      if ! pacman -Qq telegram-desktop \
+        >/dev/null 2>&1; then
+
+        warn "Telegram package verification failed."
+        return 1
+      fi
+
+      ok "Telegram Desktop installed from repositories."
+      return 0
     fi
 
-    tick
+    warn "Telegram fallback installation declined."
+    return 1
+  }
 
-    quiet_run \
-        "Downloading Telegram Desktop" \
-        download \
-        "https://telegram.org/dl/desktop/linux" \
-        "$archive" || {
+  tick
 
-        warn "Official Telegram download unavailable."
+  if ((DRY_RUN)); then
+    info "Would validate and install Telegram."
+    return 0
+  fi
 
-        if confirm "Install telegram-desktop from Arch repositories?"; then
+  quiet_run \
+    "Validating Telegram archive" \
+    xz -t "$archive" || return 1
 
-            run sudo pacman -S \
-                --needed \
-                telegram-desktop || return 1
+  tick
 
-            if ! pacman -Qq telegram-desktop \
-                >/dev/null 2>&1; then
+  mkdir -p "$extract" || return 1
 
-                warn "Telegram package verification failed."
-                return 1
-            fi
+  quiet_run \
+    "Extracting Telegram Desktop" \
+    tar -xJf "$archive" \
+    --no-same-owner \
+    --no-same-permissions \
+    -C "$extract" || return 1
 
-            ok "Telegram Desktop installed from repositories."
-            return 0
-        fi
+  [[ -d "$extract/Telegram" &&
+    ! -L "$extract/Telegram" &&
+    -f "$extract/Telegram/Telegram" &&
+    ! -L "$extract/Telegram/Telegram" ]] ||
+    return 1
 
-        warn "Telegram fallback installation declined."
-        return 1
-    }
+  file -b "$extract/Telegram/Telegram" |
+    grep -q "ELF 64-bit" || return 1
 
-    tick
+  chmod 755 "$extract/Telegram/Telegram" || return 1
 
-    if (( DRY_RUN )); then
-        info "Would validate and install Telegram."
-        return 0
-    fi
+  tick
 
-    quiet_run \
-        "Validating Telegram archive" \
-        xz -t "$archive" || return 1
+  mv -T -n -- "$extract/Telegram" "$target" ||
+    return 1
 
-    tick
+  [[ ! -e "$extract/Telegram" ]] || return 1
 
-    mkdir -p "$extract" || return 1
+  ln -s "$target/Telegram" "$binary" || return 1
 
-    quiet_run \
-        "Extracting Telegram Desktop" \
-        tar -xJf "$archive" \
-        --no-same-owner \
-        --no-same-permissions \
-        -C "$extract" || return 1
-
-    [[ -d "$extract/Telegram" &&
-       ! -L "$extract/Telegram" &&
-       -f "$extract/Telegram/Telegram" &&
-       ! -L "$extract/Telegram/Telegram" ]] ||
-        return 1
-
-    file -b "$extract/Telegram/Telegram" |
-        grep -q "ELF 64-bit" || return 1
-
-    chmod 755 "$extract/Telegram/Telegram" || return 1
-
-    tick
-
-    mv -T -n -- "$extract/Telegram" "$target" ||
-        return 1
-
-    [[ ! -e "$extract/Telegram" ]] || return 1
-
-    ln -s "$target/Telegram" "$binary" || return 1
-
-    cat > "$launcher" <<EOF
+  cat >"$launcher" <<EOF
 [Desktop Entry]
 Name=Telegram Desktop
 Comment=Official Telegram Desktop
@@ -1150,13 +1150,13 @@ MimeType=x-scheme-handler/tg;
 Keywords=telegram;chat;messaging;
 EOF
 
-    [[ $? -eq 0 ]] || return 1
+  [[ $? -eq 0 ]] || return 1
 
-    chmod 644 "$launcher" || return 1
+  chmod 644 "$launcher" || return 1
 
-    [[ -x "$binary" && -s "$launcher" ]] || return 1
+  [[ -x "$binary" && -s "$launcher" ]] || return 1
 
-    tick
+  tick
 }
 
 # ============================================================
@@ -1164,63 +1164,63 @@ EOF
 # ============================================================
 
 install_tmog() {
-    local target="$APP_HOME/TaskManagerOG.AppImage"
-    local launcher="$DESKTOP_HOME/tmog.desktop"
-    local homepage="$WORKDIR/tmog.html"
-    local temporary="$WORKDIR/tmog.AppImage"
-    local path
+  local target="$APP_HOME/TaskManagerOG.AppImage"
+  local launcher="$DESKTOP_HOME/tmog.desktop"
+  local homepage="$WORKDIR/tmog.html"
+  local temporary="$WORKDIR/tmog.AppImage"
+  local path
 
-    if [[ -e "$target" || -L "$target" ||
-          -e "$launcher" || -L "$launcher" ||
-          -e "$BIN_HOME/tmog" || -L "$BIN_HOME/tmog" ]]; then
+  if [[ -e "$target" || -L "$target" ||
+    -e "$launcher" || -L "$launcher" ||
+    -e "$BIN_HOME/tmog" || -L "$BIN_HOME/tmog" ]]; then
 
-        STATUS["TMOG"]="PRESERVED"
-        return 0
-    fi
+    STATUS["TMOG"]="PRESERVED"
+    return 0
+  fi
 
-    tick
+  tick
 
-    quiet_run \
-        "Resolving TMOG release" \
-        download "https://tmog.org/" "$homepage" ||
-        return 1
+  quiet_run \
+    "Resolving TMOG release" \
+    download "https://tmog.org/" "$homepage" ||
+    return 1
 
-    tick
+  tick
 
-    if (( DRY_RUN )); then
-        info "Would validate and install TMOG AppImage."
-        return 0
-    fi
+  if ((DRY_RUN)); then
+    info "Would validate and install TMOG AppImage."
+    return 0
+  fi
 
-    path=$(
-        grep -oE \
-            '/downloads/TaskManagerOG-[A-Za-z0-9._+-]+-x86_64\.AppImage' \
-            "$homepage" | sed -n '1p'
-    ) || return 1
+  path=$(
+    grep -oE \
+      '/downloads/TaskManagerOG-[A-Za-z0-9._+-]+-x86_64\.AppImage' \
+      "$homepage" | sed -n '1p'
+  ) || return 1
 
-    [[ -n "$path" ]] || return 1
+  [[ -n "$path" ]] || return 1
 
-    quiet_run \
-        "Downloading TMOG AppImage" \
-        download "https://tmog.org${path}" "$temporary" ||
-        return 1
+  quiet_run \
+    "Downloading TMOG AppImage" \
+    download "https://tmog.org${path}" "$temporary" ||
+    return 1
 
-    tick
+  tick
 
-    file -b "$temporary" |
-        grep -q "ELF 64-bit" || return 1
+  file -b "$temporary" |
+    grep -q "ELF 64-bit" || return 1
 
-    chmod 755 "$temporary" || return 1
+  chmod 755 "$temporary" || return 1
 
-    mv -T -n -- "$temporary" "$target" || return 1
+  mv -T -n -- "$temporary" "$target" || return 1
 
-    [[ ! -e "$temporary" ]] || return 1
+  [[ ! -e "$temporary" ]] || return 1
 
-    ln -s "$target" "$BIN_HOME/tmog" || return 1
+  ln -s "$target" "$BIN_HOME/tmog" || return 1
 
-    tick
+  tick
 
-    cat > "$launcher" <<EOF
+  cat >"$launcher" <<EOF
 [Desktop Entry]
 Name=TMOG
 Comment=Task Manager OG
@@ -1231,62 +1231,64 @@ Type=Application
 Categories=System;Monitor;
 EOF
 
-    [[ $? -eq 0 ]] || return 1
+  [[ $? -eq 0 ]] || return 1
 
-    chmod 644 "$launcher" || return 1
+  chmod 644 "$launcher" || return 1
 
-    [[ -x "$target" && -s "$launcher" ]] || return 1
+  [[ -x "$target" && -s "$launcher" ]] || return 1
 
-    tick
+  tick
 }
+
 # ============================================================
 # MOXDL
 # ============================================================
 
 install_mox() {
-    local target="$BIN_HOME/mox"
-    local temporary="$WORKDIR/mox.py"
-    local url="https://raw.githubusercontent.com/moxart/moxdl/main/mox.py"
+  local target="$BIN_HOME/mox"
+  local temporary="$WORKDIR/mox.py"
+  local url="https://raw.githubusercontent.com/moxart/moxdl/main/mox.py"
 
-    if command -v mox >/dev/null 2>&1 ||
-       [[ -e "$target" || -L "$target" ]]; then
+  if command -v mox >/dev/null 2>&1 ||
+    [[ -e "$target" || -L "$target" ]]; then
 
-        STATUS["moxdl"]="PRESERVED"
-        info "mox is already installed."
-        return 0
-    fi
+    STATUS["moxdl"]="PRESERVED"
+    info "mox is already installed."
+    return 0
+  fi
 
+  tick
+
+  if ((DRY_RUN)); then
+    info "Would download mox.py to $target."
     tick
-
-    if (( DRY_RUN )); then
-        info "Would download mox.py to $target."
-        tick
-        info "Would validate and mark mox executable."
-        tick
-        return 0
-    fi
-
-    quiet_run \
-        "Downloading moxdl" \
-        download "$url" "$temporary" ||
-        return 1
-
+    info "Would validate and mark mox executable."
     tick
+    return 0
+  fi
 
-    python3 -m py_compile "$temporary" >/dev/null 2>&1 || {
-        warn "Downloaded mox.py failed syntax validation."
-        return 1
-    }
+  quiet_run \
+    "Downloading moxdl" \
+    download "$url" "$temporary" ||
+    return 1
 
-    mkdir -p "$BIN_HOME" || return 1
-    chmod 755 "$temporary" || return 1
-    mv -T -n -- "$temporary" "$target" || return 1
+  tick
 
-    [[ -x "$target" ]] || return 1
+  python3 -m py_compile "$temporary" >/dev/null 2>&1 || {
+    warn "Downloaded mox.py failed syntax validation."
+    return 1
+  }
 
-    ok "mox installed to $target"
-    tick
+  mkdir -p "$BIN_HOME" || return 1
+  chmod 755 "$temporary" || return 1
+  mv -T -n -- "$temporary" "$target" || return 1
+
+  [[ -x "$target" ]] || return 1
+
+  ok "mox installed to $target"
+  tick
 }
+
 # ============================================================
 # PERSONAL DOTFILES
 #
@@ -1298,298 +1300,298 @@ install_mox() {
 # ============================================================
 
 install_dotfiles() {
-    local source="$WORKDIR/dotfiles"
-    local config_source="$source/config"
-    local destination="$HOME/.config"
-    local conflict_count=0
-    local item
-    local relative
-    local target
-    local overwrite=0
-    local errors=0
+  local source="$WORKDIR/dotfiles"
+  local config_source="$source/config"
+  local destination="$HOME/.config"
+  local conflict_count=0
+  local item
+  local relative
+  local target
+  local overwrite=0
+  local errors=0
 
-    local -a options=(
-        -rt
-        --checksum
-        --omit-dir-times
-        --executability
-    )
+  local -a options=(
+    -rt
+    --checksum
+    --omit-dir-times
+    --executability
+  )
 
-    local -A conflicts=()
-    local -A protected=()
-    local manifest="$WORKDIR/config-files.list"
-    local scan="$WORKDIR/config-scan.list"
-    local protected_count=0
-    local deployable=0
+  local -A conflicts=()
+  local -A protected=()
+  local manifest="$WORKDIR/config-files.list"
+  local scan="$WORKDIR/config-scan.list"
+  local protected_count=0
+  local deployable=0
 
-    info "Repository: Irmb7108/dotfiles"
-    info "Branch: master"
-    info "Source: config/"
-    info "Destination: $destination/"
+  info "Repository: Irmb7108/dotfiles"
+  info "Branch: master"
+  info "Source: config/"
+  info "Destination: $destination/"
 
-    if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
 
-        info "Would download personal dotfiles."
-        tick
-
-        info "Would validate config/ directory."
-        tick
-
-        info "Would detect existing configuration files."
-        tick
-
-        info "Would merge configuration directories."
-        tick
-
-        info "Would include hidden files."
-        tick
-
-        info "Would verify installed files."
-        tick
-
-        return 0
-    fi
-
-    command -v git >/dev/null 2>&1 || return 1
-    command -v rsync >/dev/null 2>&1 || return 1
-
-    if [[ -L "$destination" ]]; then
-        warn "The .config directory is a symbolic link."
-        return 1
-    fi
-
-    quiet_run \
-        "Downloading IR-MB dotfiles" \
-        git clone \
-        --depth=1 \
-        --single-branch \
-        --branch master \
-        "$GITHUB/dotfiles.git" \
-        "$source" || return 1
-
+    info "Would download personal dotfiles."
     tick
 
-    if [[ ! -d "$config_source" ||
-          -L "$config_source" ]]; then
-
-        warn "Repository config/ directory was not found."
-        return 1
-    fi
-
-    if [[ -z "$(find "$config_source" \
-        -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-
-        warn "Repository config/ is empty."
-        return 1
-    fi
-
-    mkdir -p "$destination" || return 1
-
-    ok "Configuration source validated."
-
+    info "Would validate config/ directory."
     tick
 
-    clear_panel
+    info "Would detect existing configuration files."
+    tick
 
-    printf '\n  %sCONFIGURATION COLLECTION%s\n\n' \
-        "$CYAN" "$RESET"
+    info "Would merge configuration directories."
+    tick
 
-    while IFS= read -r -d '' item; do
+    info "Would include hidden files."
+    tick
 
-        printf '  %s├─%s  %s\n' \
-            "$BORDER" "$RESET" "${item##*/}"
+    info "Would verify installed files."
+    tick
 
-    done < <(
-        find "$config_source" \
-            -mindepth 1 -maxdepth 1 \
-            -print0 | sort -z
-    )
+    return 0
+  fi
 
-    printf '\n'
+  command -v git >/dev/null 2>&1 || return 1
+  command -v rsync >/dev/null 2>&1 || return 1
 
-    : > "$manifest" || return 1
+  if [[ -L "$destination" ]]; then
+    warn "The .config directory is a symbolic link."
+    return 1
+  fi
 
+  quiet_run \
+    "Downloading IR-MB dotfiles" \
+    git clone \
+    --depth=1 \
+    --single-branch \
+    --branch master \
+    "$GITHUB/dotfiles.git" \
+    "$source" || return 1
+
+  tick
+
+  if [[ ! -d "$config_source" ||
+    -L "$config_source" ]]; then
+
+    warn "Repository config/ directory was not found."
+    return 1
+  fi
+
+  if [[ -z "$(find "$config_source" \
+    -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+
+    warn "Repository config/ is empty."
+    return 1
+  fi
+
+  mkdir -p "$destination" || return 1
+
+  ok "Configuration source validated."
+
+  tick
+
+  clear_panel
+
+  printf '\n  %sCONFIGURATION COLLECTION%s\n\n' \
+    "$CYAN" "$RESET"
+
+  while IFS= read -r -d '' item; do
+
+    printf '  %s├─%s  %s\n' \
+      "$BORDER" "$RESET" "${item##*/}"
+
+  done < <(
     find "$config_source" \
-        -mindepth 1 -print0 > "$scan" || return 1
+      -mindepth 1 -maxdepth 1 \
+      -print0 | sort -z
+  )
 
-    while IFS= read -r -d '' item; do
+  printf '\n'
 
-        relative="${item#"$config_source"/}"
-        target="$destination/$relative"
+  : >"$manifest" || return 1
 
-        if [[ -L "$item" ]]; then
-            protected["$relative"]=1
-            (( protected_count += 1 ))
-            skip "Source symbolic link: $relative"
-            continue
-        fi
+  find "$config_source" \
+    -mindepth 1 -print0 >"$scan" || return 1
 
-        if [[ -L "$target" ]]; then
-            if [[ -d "$item" ]]; then
-                warn "Destination directory is a symbolic link: $relative"
-                return 1
-            fi
+  while IFS= read -r -d '' item; do
 
-            protected["$relative"]=1
-            (( protected_count += 1 ))
-            skip "Protected destination link: $relative"
-            continue
-        fi
+    relative="${item#"$config_source"/}"
+    target="$destination/$relative"
 
-        if [[ -f "$item" ]]; then
-            printf '%s\0' "$relative" >> "$manifest" ||
-                return 1
-            (( deployable += 1 ))
-        fi
-
-        if [[ -d "$item" ]]; then
-
-            if [[ -e "$target" && ! -d "$target" ]]; then
-                warn "Directory conflict: $relative"
-                return 1
-            fi
-
-        elif [[ -f "$item" ]]; then
-
-            if [[ -e "$target" ]]; then
-
-                if [[ ! -f "$target" ]]; then
-                    warn "File type conflict: $relative"
-                    return 1
-                fi
-
-                if ! cmp -s "$item" "$target"; then
-
-                    conflicts["$relative"]=1
-                    (( conflict_count += 1 ))
-                fi
-            fi
-
-        else
-
-            warn "Unsupported file: $relative"
-            return 1
-
-        fi
-
-    done < "$scan"
-
-    if (( deployable == 0 )); then
-        warn "No deployable configuration files found."
-        return 1
+    if [[ -L "$item" ]]; then
+      protected["$relative"]=1
+      ((protected_count += 1))
+      skip "Source symbolic link: $relative"
+      continue
     fi
 
-    info "Deployable files: $deployable"
-    info "Protected links: $protected_count"
+    if [[ -L "$target" ]]; then
+      if [[ -d "$item" ]]; then
+        warn "Destination directory is a symbolic link: $relative"
+        return 1
+      fi
 
-    tick
+      protected["$relative"]=1
+      ((protected_count += 1))
+      skip "Protected destination link: $relative"
+      continue
+    fi
 
-    if (( conflict_count > 0 )); then
+    if [[ -f "$item" ]]; then
+      printf '%s\0' "$relative" >>"$manifest" ||
+        return 1
+      ((deployable += 1))
+    fi
 
-        warn "Different existing files: $conflict_count"
+    if [[ -d "$item" ]]; then
 
-        for relative in "${!conflicts[@]}"; do
-            printf '  %s!%s  %s\n' \
-                "$AMBER" "$RESET" "$relative"
-        done
+      if [[ -e "$target" && ! -d "$target" ]]; then
+        warn "Directory conflict: $relative"
+        return 1
+      fi
 
-        warn "Automatic backup is disabled."
+    elif [[ -f "$item" ]]; then
 
-        if confirm "Replace these existing files?" "N"; then
+      if [[ -e "$target" ]]; then
 
-            overwrite=1
-            info "Existing different files will be replaced."
-
-        else
-
-            options+=(--ignore-existing)
-
-            info "Existing files will be preserved."
-            info "Missing files will still be installed."
+        if [[ ! -f "$target" ]]; then
+          warn "File type conflict: $relative"
+          return 1
         fi
+
+        if ! cmp -s "$item" "$target"; then
+
+          conflicts["$relative"]=1
+          ((conflict_count += 1))
+        fi
+      fi
 
     else
 
-        options+=(--ignore-existing)
-        ok "No configuration conflicts detected."
+      warn "Unsupported file: $relative"
+      return 1
 
     fi
 
-    quiet_run \
-        "Deploying personal configuration files" \
-        rsync \
-        "${options[@]}" \
-        --no-recursive \
-        --dirs \
-        --from0 \
-        --files-from="$manifest" \
-        "$config_source/" \
-        "$destination/" || return 1
+  done <"$scan"
 
-    tick
+  if ((deployable == 0)); then
+    warn "No deployable configuration files found."
+    return 1
+  fi
 
-    if [[ -f "$source/home/.vimrc" &&
-          ! -L "$source/home/.vimrc" &&
-          ! -e "$HOME/.vimrc" &&
-          ! -L "$HOME/.vimrc" ]]; then
+  info "Deployable files: $deployable"
+  info "Protected links: $protected_count"
 
-        cp -n -- "$source/home/.vimrc" \
-            "$HOME/.vimrc" || return 1
+  tick
 
-        ok "Installed .vimrc"
+  if ((conflict_count > 0)); then
+
+    warn "Different existing files: $conflict_count"
+
+    for relative in "${!conflicts[@]}"; do
+      printf '  %s!%s  %s\n' \
+        "$AMBER" "$RESET" "$relative"
+    done
+
+    warn "Automatic backup is disabled."
+
+    if confirm "Replace these existing files?" "N"; then
+
+      overwrite=1
+      info "Existing different files will be replaced."
+
+    else
+
+      options+=(--ignore-existing)
+
+      info "Existing files will be preserved."
+      info "Missing files will still be installed."
     fi
 
-    if [[ -f "$source/home/.tmux.conf" &&
-          ! -L "$source/home/.tmux.conf" &&
-          ! -e "$HOME/.tmux.conf" &&
-          ! -L "$HOME/.tmux.conf" ]]; then
+  else
 
-        cp -n -- "$source/home/.tmux.conf" \
-            "$HOME/.tmux.conf" || return 1
+    options+=(--ignore-existing)
+    ok "No configuration conflicts detected."
 
-        ok "Installed .tmux.conf"
+  fi
+
+  quiet_run \
+    "Deploying personal configuration files" \
+    rsync \
+    "${options[@]}" \
+    --no-recursive \
+    --dirs \
+    --from0 \
+    --files-from="$manifest" \
+    "$config_source/" \
+    "$destination/" || return 1
+
+  tick
+
+  if [[ -f "$source/home/.vimrc" &&
+    ! -L "$source/home/.vimrc" &&
+    ! -e "$HOME/.vimrc" &&
+    ! -L "$HOME/.vimrc" ]]; then
+
+    cp -n -- "$source/home/.vimrc" \
+      "$HOME/.vimrc" || return 1
+
+    ok "Installed .vimrc"
+  fi
+
+  if [[ -f "$source/home/.tmux.conf" &&
+    ! -L "$source/home/.tmux.conf" &&
+    ! -e "$HOME/.tmux.conf" &&
+    ! -L "$HOME/.tmux.conf" ]]; then
+
+    cp -n -- "$source/home/.tmux.conf" \
+      "$HOME/.tmux.conf" || return 1
+
+    ok "Installed .tmux.conf"
+  fi
+
+  tick
+
+  info "Verifying configuration files..."
+
+  while IFS= read -r -d '' item; do
+
+    relative="${item#"$config_source"/}"
+    target="$destination/$relative"
+
+    if [[ -n "${protected[$relative]:-}" ]]; then
+      continue
     fi
 
-    tick
-
-    info "Verifying configuration files..."
-
-    while IFS= read -r -d '' item; do
-
-        relative="${item#"$config_source"/}"
-        target="$destination/$relative"
-
-        if [[ -n "${protected[$relative]:-}" ]]; then
-            continue
-        fi
-
-        if (( ! overwrite )) &&
-           [[ -n "${conflicts[$relative]:-}" ]]; then
-            continue
-        fi
-
-        if [[ ! -f "$target" || -L "$target" ]] ||
-           ! cmp -s "$item" "$target"; then
-
-            warn "Verification failed: $relative"
-            errors=1
-        fi
-
-    done < <(
-        find "$config_source" -type f -print0
-    )
-
-    (( errors == 0 )) || return 1
-
-    if (( conflict_count > 0 && ! overwrite )); then
-        skip "Preserved $conflict_count existing configuration files."
+    if ((!overwrite)) &&
+      [[ -n "${conflicts[$relative]:-}" ]]; then
+      continue
     fi
 
-    tick
+    if [[ ! -f "$target" || -L "$target" ]] ||
+      ! cmp -s "$item" "$target"; then
 
-    ok "Personal dotfiles deployed and verified."
+      warn "Verification failed: $relative"
+      errors=1
+    fi
 
-    return 0
+  done < <(
+    find "$config_source" -type f -print0
+  )
+
+  ((errors == 0)) || return 1
+
+  if ((conflict_count > 0 && !overwrite)); then
+    skip "Preserved $conflict_count existing configuration files."
+  fi
+
+  tick
+
+  ok "Personal dotfiles deployed and verified."
+
+  return 0
 }
 
 # ============================================================
@@ -1597,155 +1599,155 @@ install_dotfiles() {
 # ============================================================
 
 install_lazyvim() {
-    local target="$CONFIG_HOME/nvim"
-    local starter="$WORKDIR/lazyvim-starter"
-    local personal="$WORKDIR/irmb-nvim"
-    local plugin
+  local target="$CONFIG_HOME/nvim"
+  local starter="$WORKDIR/lazyvim-starter"
+  local personal="$WORKDIR/irmb-nvim"
+  local plugin
 
-    local plugins=(
-        blink.lua
-        colorizer.lua
-        colorscheme.lua
-    )
+  local plugins=(
+    blink.lua
+    colorizer.lua
+    colorscheme.lua
+  )
 
-    if [[ -L "$target" ]]; then
-        STATUS["LazyVim"]="PRESERVED"
-        return 0
+  if [[ -L "$target" ]]; then
+    STATUS["LazyVim"]="PRESERVED"
+    return 0
+  fi
+
+  if [[ -e "$target" ]]; then
+
+    if [[ ! -d "$target" ]] ||
+      [[ -n "$(find "$target" -mindepth 1 \
+        -maxdepth 1 -print -quit)" ]]; then
+
+      STATUS["LazyVim"]="PRESERVED"
+
+      info "Existing Neovim configuration detected."
+
+      return 0
     fi
+  fi
 
-    if [[ -e "$target" ]]; then
+  if ((!DRY_RUN)); then
+    command -v nvim >/dev/null 2>&1 || return 1
+    command -v git >/dev/null 2>&1 || return 1
+  fi
 
-        if [[ ! -d "$target" ]] ||
-           [[ -n "$(find "$target" -mindepth 1 \
-                -maxdepth 1 -print -quit)" ]]; then
+  tick
 
-            STATUS["LazyVim"]="PRESERVED"
+  quiet_run \
+    "Downloading official LazyVim Starter" \
+    git clone --depth=1 \
+    https://github.com/LazyVim/starter.git \
+    "$starter" || return 1
 
-            info "Existing Neovim configuration detected."
+  tick
 
-            return 0
-        fi
-    fi
+  quiet_run \
+    "Downloading IR-MB personal plugins" \
+    git clone --depth=1 \
+    "$GITHUB/nvim.git" \
+    "$personal" || return 1
 
-    if (( ! DRY_RUN )); then
-        command -v nvim >/dev/null 2>&1 || return 1
-        command -v git >/dev/null 2>&1 || return 1
-    fi
+  tick
 
+  if ((DRY_RUN)); then
+
+    info "Blink — Super Tab Completion"
     tick
 
-    quiet_run \
-        "Downloading official LazyVim Starter" \
-        git clone --depth=1 \
-        https://github.com/LazyVim/starter.git \
-        "$starter" || return 1
-
+    info "Colorizer — HEX / RGB / CSS"
     tick
 
-    quiet_run \
-        "Downloading IR-MB personal plugins" \
-        git clone --depth=1 \
-        "$GITHUB/nvim.git" \
-        "$personal" || return 1
-
+    info "OneDark — Editor Color Scheme"
     tick
 
-    if (( DRY_RUN )); then
+    info "Would deploy LazyVim configuration."
+    tick
 
-        info "Blink — Super Tab Completion"
-        tick
+    info "Would synchronize plugins."
+    tick
 
-        info "Colorizer — HEX / RGB / CSS"
-        tick
+    return 0
+  fi
 
-        info "OneDark — Editor Color Scheme"
-        tick
+  [[ -f "$starter/init.lua" &&
+    -f "$starter/lua/config/lazy.lua" ]] ||
+    return 1
 
-        info "Would deploy LazyVim configuration."
-        tick
+  mkdir -p "$starter/lua/plugins" || return 1
 
-        info "Would synchronize plugins."
-        tick
+  for plugin in "${plugins[@]}"; do
 
-        return 0
+    if [[ ! -s "$personal/lua/plugins/$plugin" ||
+      -L "$personal/lua/plugins/$plugin" ]]; then
+
+      warn "Missing plugin: $plugin"
+      return 1
     fi
 
-    [[ -f "$starter/init.lua" &&
-       -f "$starter/lua/config/lazy.lua" ]] ||
-        return 1
+    if [[ -e "$starter/lua/plugins/$plugin" ||
+      -L "$starter/lua/plugins/$plugin" ]]; then
 
-    mkdir -p "$starter/lua/plugins" || return 1
-
-    for plugin in "${plugins[@]}"; do
-
-        if [[ ! -s "$personal/lua/plugins/$plugin" ||
-              -L "$personal/lua/plugins/$plugin" ]]; then
-
-            warn "Missing plugin: $plugin"
-            return 1
-        fi
-
-        if [[ -e "$starter/lua/plugins/$plugin" ||
-              -L "$starter/lua/plugins/$plugin" ]]; then
-
-            warn "Starter conflict: $plugin"
-            return 1
-        fi
-
-        cp -- "$personal/lua/plugins/$plugin" \
-            "$starter/lua/plugins/$plugin" ||
-            return 1
-
-        cmp -s "$personal/lua/plugins/$plugin" \
-            "$starter/lua/plugins/$plugin" ||
-            return 1
-
-        IRMB_LUA_FILE="$starter/lua/plugins/$plugin" \
-            nvim --headless -u NONE -i NONE \
-            "+lua local f,e=loadfile(vim.env.IRMB_LUA_FILE); if not f then print(e); vim.cmd('cquit 1') end" \
-            +qa || return 1
-
-        ok "Imported: $plugin"
-
-        tick
-    done
-
-    rm -rf -- "$starter/.git" || return 1
-
-    mkdir -p "$CONFIG_HOME" || return 1
-
-    if [[ -d "$target" ]]; then
-        rmdir -- "$target" || return 1
+      warn "Starter conflict: $plugin"
+      return 1
     fi
 
-    mv -T -n -- "$starter" "$target" || return 1
+    cp -- "$personal/lua/plugins/$plugin" \
+      "$starter/lua/plugins/$plugin" ||
+      return 1
 
-    [[ ! -e "$starter" &&
-       -f "$target/init.lua" ]] ||
-        return 1
+    cmp -s "$personal/lua/plugins/$plugin" \
+      "$starter/lua/plugins/$plugin" ||
+      return 1
 
-    tick
+    IRMB_LUA_FILE="$starter/lua/plugins/$plugin" \
+      nvim --headless -u NONE -i NONE \
+      "+lua local f,e=loadfile(vim.env.IRMB_LUA_FILE); if not f then print(e); vim.cmd('cquit 1') end" \
+      +qa || return 1
 
-    info "Plugin synchronization may take several minutes."
-
-    if ! quiet_run \
-        "Synchronizing LazyVim plugins" \
-        timeout 1200 \
-        env XDG_CONFIG_HOME="$CONFIG_HOME" \
-        NVIM_APPNAME=nvim \
-        nvim --headless "+Lazy! sync" +qa; then
-
-        warn "Run :Lazy sync inside Neovim."
-        return 1
-    fi
-
-    [[ -s "$target/lazy-lock.json" ]] || return 1
+    ok "Imported: $plugin"
 
     tick
+  done
 
-    ok "LazyVim synchronization command completed."
+  rm -rf -- "$starter/.git" || return 1
 
-    info "Use :checkhealth for final validation."
+  mkdir -p "$CONFIG_HOME" || return 1
+
+  if [[ -d "$target" ]]; then
+    rmdir -- "$target" || return 1
+  fi
+
+  mv -T -n -- "$starter" "$target" || return 1
+
+  [[ ! -e "$starter" &&
+    -f "$target/init.lua" ]] ||
+    return 1
+
+  tick
+
+  info "Plugin synchronization may take several minutes."
+
+  if ! quiet_run \
+    "Synchronizing LazyVim plugins" \
+    timeout 1200 \
+    env XDG_CONFIG_HOME="$CONFIG_HOME" \
+    NVIM_APPNAME=nvim \
+    nvim --headless "+Lazy! sync" +qa; then
+
+    warn "Run :Lazy sync inside Neovim."
+    return 1
+  fi
+
+  [[ -s "$target/lazy-lock.json" ]] || return 1
+
+  tick
+
+  ok "LazyVim synchronization command completed."
+
+  info "Use :checkhealth for final validation."
 }
 
 # ============================================================
@@ -1753,69 +1755,69 @@ install_lazyvim() {
 # ============================================================
 
 install_fonts() {
-    local source="$WORKDIR/fonts"
-    local font
-    local name
-    local count=0
-    local found=0
+  local source="$WORKDIR/fonts"
+  local font
+  local name
+  local count=0
+  local found=0
+
+  quiet_run \
+    "Downloading developer fonts" \
+    git clone --depth=1 \
+    https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized.git \
+    "$source" || return 1
+
+  tick
+
+  if ((DRY_RUN)); then
+    info "Would install missing fonts."
+    tick
+    info "Would refresh font cache."
+    tick
+    return 0
+  fi
+
+  while IFS= read -r -d '' font; do
+
+    name="${font##*/}"
+    ((found += 1))
+
+    if [[ -e "$FONT_HOME/$name" ||
+      -L "$FONT_HOME/$name" ]]; then
+      continue
+    fi
+
+    cp -n -- "$font" "$FONT_HOME/" || return 1
+
+    ((count += 1))
+
+  done < <(
+    find "$source" -type f \
+      \( -iname "*.ttf" \
+      -o -iname "*.otf" \
+      -o -iname "*.ttc" \
+      -o -iname "*.otc" \) -print0
+  )
+
+  if ((found == 0)); then
+    warn "No supported font files found."
+    return 1
+  fi
+
+  info "Supported fonts discovered: $found"
+
+  tick
+
+  if ((count > 0)); then
 
     quiet_run \
-        "Downloading developer fonts" \
-        git clone --depth=1 \
-        https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized.git \
-        "$source" || return 1
+      "Refreshing font cache" \
+      fc-cache -f "$FONT_HOME" || return 1
+  fi
 
-    tick
+  tick
 
-    if (( DRY_RUN )); then
-        info "Would install missing fonts."
-        tick
-        info "Would refresh font cache."
-        tick
-        return 0
-    fi
-
-    while IFS= read -r -d '' font; do
-
-        name="${font##*/}"
-        (( found += 1 ))
-
-        if [[ -e "$FONT_HOME/$name" ||
-              -L "$FONT_HOME/$name" ]]; then
-            continue
-        fi
-
-        cp -n -- "$font" "$FONT_HOME/" || return 1
-
-        (( count += 1 ))
-
-    done < <(
-        find "$source" -type f \
-            \( -iname "*.ttf" \
-            -o -iname "*.otf" \
-            -o -iname "*.ttc" \
-            -o -iname "*.otc" \) -print0
-    )
-
-    if (( found == 0 )); then
-        warn "No supported font files found."
-        return 1
-    fi
-
-    info "Supported fonts discovered: $found"
-
-    tick
-
-    if (( count > 0 )); then
-
-        quiet_run \
-            "Refreshing font cache" \
-            fc-cache -f "$FONT_HOME" || return 1
-    fi
-
-    tick
-
-    ok "New fonts installed: $count"
+  ok "New fonts installed: $count"
 }
 
 # ============================================================
@@ -1823,31 +1825,31 @@ install_fonts() {
 # ============================================================
 
 configure_fish() {
-    local current
+  local current
 
-    current=$(getent passwd "$(id -un)" | cut -d: -f7)
+  current=$(getent passwd "$(id -un)" | cut -d: -f7)
 
+  tick
+
+  if [[ "$current" == "/usr/bin/fish" ]]; then
+    STATUS["Fish Shell"]="PRESERVED"
+    info "Fish is already the default shell."
+    return 0
+  fi
+
+  if ((DRY_RUN)); then
+    run chsh -s /usr/bin/fish
     tick
+    return 0
+  fi
 
-    if [[ "$current" == "/usr/bin/fish" ]]; then
-        STATUS["Fish Shell"]="PRESERVED"
-        info "Fish is already the default shell."
-        return 0
-    fi
+  [[ -x /usr/bin/fish ]] || return 1
 
-    if (( DRY_RUN )); then
-        run chsh -s /usr/bin/fish
-        tick
-        return 0
-    fi
+  grep -Fxq '/usr/bin/fish' /etc/shells || return 1
 
-    [[ -x /usr/bin/fish ]] || return 1
+  run chsh -s /usr/bin/fish || return 1
 
-    grep -Fxq '/usr/bin/fish' /etc/shells || return 1
-
-    run chsh -s /usr/bin/fish || return 1
-
-    tick
+  tick
 }
 
 # ============================================================
@@ -1855,57 +1857,57 @@ configure_fish() {
 # ============================================================
 
 install_widget() {
-    local label="$1"
-    local repo="$2"
-    local id="$3"
+  local label="$1"
+  local repo="$2"
+  local id="$3"
 
-    local source="$WORKDIR/$repo"
-    local target="$DATA_HOME/plasma/plasmoids/$id"
+  local source="$WORKDIR/$repo"
+  local target="$DATA_HOME/plasma/plasmoids/$id"
 
-    if [[ -e "$target" || -L "$target" ]]; then
+  if [[ -e "$target" || -L "$target" ]]; then
 
-        STATUS["$label"]="PRESERVED"
-        info "$label already exists."
+    STATUS["$label"]="PRESERVED"
+    info "$label already exists."
 
-        return 0
-    fi
+    return 0
+  fi
 
-    if (( ! DRY_RUN )); then
-        command -v kpackagetool6 >/dev/null 2>&1 || return 1
-        command -v python3 >/dev/null 2>&1 || return 1
-    fi
+  if ((!DRY_RUN)); then
+    command -v kpackagetool6 >/dev/null 2>&1 || return 1
+    command -v python3 >/dev/null 2>&1 || return 1
+  fi
 
-    info "Checking Plasma dependencies."
+  info "Checking Plasma dependencies."
 
+  tick
+
+  quiet_run \
+    "Downloading $label" \
+    git clone --depth=1 \
+    "$GITHUB/$repo.git" \
+    "$source" || return 1
+
+  tick
+
+  if ((DRY_RUN)); then
+
+    info "Would validate widget metadata."
     tick
 
-    quiet_run \
-        "Downloading $label" \
-        git clone --depth=1 \
-        "$GITHUB/$repo.git" \
-        "$source" || return 1
-
+    info "Would execute the original installer."
     tick
 
-    if (( DRY_RUN )); then
+    info "Would verify widget installation."
+    tick
 
-        info "Would validate widget metadata."
-        tick
+    return 0
+  fi
 
-        info "Would execute the original installer."
-        tick
+  [[ -f "$source/install.sh" &&
+    -f "$source/package/metadata.json" ]] ||
+    return 1
 
-        info "Would verify widget installation."
-        tick
-
-        return 0
-    fi
-
-    [[ -f "$source/install.sh" &&
-       -f "$source/package/metadata.json" ]] ||
-        return 1
-
-    python3 - "$source/package/metadata.json" "$id" <<'PY'
+  python3 - "$source/package/metadata.json" "$id" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -1917,31 +1919,31 @@ if metadata.get("KPlugin", {}).get("Id") != expected:
     raise SystemExit("Unexpected Plasma plugin ID")
 PY
 
-    [[ $? -eq 0 ]] || return 1
+  [[ $? -eq 0 ]] || return 1
 
-    bash -n "$source/install.sh" || return 1
+  bash -n "$source/install.sh" || return 1
 
-    ok "Widget metadata validated."
+  ok "Widget metadata validated."
 
-    tick
+  tick
 
-    clear_panel
+  clear_panel
 
-    (
-        cd "$source" || exit 1
-        bash ./install.sh
-    ) || return 1
+  (
+    cd "$source" || exit 1
+    bash ./install.sh
+  ) || return 1
 
-    tick
+  tick
 
-    kpackagetool6 \
-        --type Plasma/Applet \
-        --show "$id" >/dev/null 2>&1 ||
-        return 1
+  kpackagetool6 \
+    --type Plasma/Applet \
+    --show "$id" >/dev/null 2>&1 ||
+    return 1
 
-    ok "$label installation verified."
+  ok "$label installation verified."
 
-    tick
+  tick
 }
 
 # ============================================================
@@ -1949,109 +1951,109 @@ PY
 # ============================================================
 
 build_red_protocol() {
-    local source="$1"
+  local source="$1"
 
-    (
-        cd "$source" || exit 1
-        python3 -B scripts/installer.py build
-    )
+  (
+    cd "$source" || exit 1
+    python3 -B scripts/installer.py build
+  )
 }
 
 install_red_protocol() {
-    local source="$WORKDIR/IR-MB-Red-Protocol"
+  local source="$WORKDIR/IR-MB-Red-Protocol"
 
-    quiet_run \
-        "Downloading RED PROTOCOL" \
-        git clone --depth=1 \
-        "$GITHUB/IR-MB-Red-Protocol.git" \
-        "$source" || return 1
+  quiet_run \
+    "Downloading RED PROTOCOL" \
+    git clone --depth=1 \
+    "$GITHUB/IR-MB-Red-Protocol.git" \
+    "$source" || return 1
 
+  tick
+
+  if ((DRY_RUN)); then
+
+    info "Would validate the theme source."
     tick
 
-    if (( DRY_RUN )); then
-
-        info "Would validate the theme source."
-        tick
-
-        info "Would check Breeze and dependencies."
-        tick
-
-        info "Would build Plasma Style."
-        tick
-
-        info "Would install theme components."
-        tick
-
-        info "Would verify installation."
-        tick
-
-        return 0
-    fi
-
-    [[ -f "$source/scripts/installer.py" &&
-       -f "$source/scripts/build_plasma.py" ]] ||
-        return 1
-
+    info "Would check Breeze and dependencies."
     tick
 
-    clear_panel
-
-    (
-        cd "$source" || exit 1
-        python3 -B scripts/installer.py check
-    ) || return 1
-
+    info "Would build Plasma Style."
     tick
 
-    quiet_run \
-        "Building Plasma Style" \
-        build_red_protocol "$source" ||
-        return 1
-
+    info "Would install theme components."
     tick
 
-    clear_panel
-
-    (
-        cd "$source" || exit 1
-
-        python3 -B scripts/installer.py install --dry-run ||
-            exit 1
-
-        python3 -B scripts/installer.py install
-
-    ) || return 1
-
+    info "Would verify installation."
     tick
-
-    [[ -f "$DATA_HOME/color-schemes/IRMBFSociety.colors" &&
-       -f "$DATA_HOME/plasma/desktoptheme/IRMB-Red-Protocol/metadata.json" &&
-       -f "$DATA_HOME/plasma/look-and-feel/org.irmb.redprotocol/metadata.json" ]] ||
-        return 1
-
-    tick
-
-    ok "Main RED PROTOCOL components detected."
-
-    info "Apply the theme from KDE System Settings."
-
-    if confirm "Open advanced RED PROTOCOL installer?" "N"; then
-
-        if [[ ! -f "$source/install.sh" || -L "$source/install.sh" ]]; then
-            warn "Advanced installer script not found."
-            return 1
-        fi
-
-        bash -n "$source/install.sh" || return 1
-
-        (
-            cd "$source" || exit 1
-            bash ./install.sh
-        ) || return 1
-
-    fi
 
     return 0
+  fi
+
+  [[ -f "$source/scripts/installer.py" &&
+    -f "$source/scripts/build_plasma.py" ]] ||
+    return 1
+
+  tick
+
+  clear_panel
+
+  (
+    cd "$source" || exit 1
+    python3 -B scripts/installer.py check
+  ) || return 1
+
+  tick
+
+  quiet_run \
+    "Building Plasma Style" \
+    build_red_protocol "$source" ||
+    return 1
+
+  tick
+
+  clear_panel
+
+  (
+    cd "$source" || exit 1
+
+    python3 -B scripts/installer.py install --dry-run ||
+      exit 1
+
+    python3 -B scripts/installer.py install
+
+  ) || return 1
+
+  tick
+
+  [[ -f "$DATA_HOME/color-schemes/IRMBFSociety.colors" &&
+    -f "$DATA_HOME/plasma/desktoptheme/IRMB-Red-Protocol/metadata.json" &&
+    -f "$DATA_HOME/plasma/look-and-feel/org.irmb.redprotocol/metadata.json" ]] ||
+    return 1
+
+  tick
+
+  ok "Main RED PROTOCOL components detected."
+
+  info "Apply the theme from KDE System Settings."
+
+  if confirm "Open advanced RED PROTOCOL installer?" "N"; then
+
+    if [[ ! -f "$source/install.sh" || -L "$source/install.sh" ]]; then
+      warn "Advanced installer script not found."
+      return 1
+    fi
+
+    bash -n "$source/install.sh" || return 1
+
+    (
+      cd "$source" || exit 1
+      bash ./install.sh
+    ) || return 1
+
+  fi
+
+  return 0
 }
 
 # ============================================================
@@ -2059,73 +2061,137 @@ install_red_protocol() {
 # ============================================================
 
 install_ytdl() {
-    local repo_dir="$DATA_HOME/irmb/ytdl-gui"
-    local wrapper="$BIN_HOME/ytdl-gui"
-    local -a sys_pkgs=(python python-pyqt6 ffmpeg)
-    local -a missing_sys=()
-    local pkg
+  local repo_dir="$DATA_HOME/irmb/ytdl-gui"
+  local wrapper="$BIN_HOME/ytdl-gui"
+  local -a sys_pkgs=(python python-pyqt6 ffmpeg)
+  local -a missing_sys=()
+  local pkg
 
-    if [[ -e "$wrapper" || -L "$wrapper" ||
-          -e "$DATA_HOME/irmb/ytdl-gui-venv" || -L "$DATA_HOME/irmb/ytdl-gui-venv" ]]; then
-        STATUS["ytdl-gui"]="PRESERVED"
-        info "ytdl-gui already exists."
-        return 0
+  if [[ -e "$wrapper" || -L "$wrapper" ||
+    -e "$DATA_HOME/irmb/ytdl-gui-venv" || -L "$DATA_HOME/irmb/ytdl-gui-venv" ]]; then
+    STATUS["ytdl-gui"]="PRESERVED"
+    info "ytdl-gui already exists."
+    return 0
+  fi
+
+  for pkg in "${sys_pkgs[@]}"; do
+    if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
+      missing_sys+=("$pkg")
     fi
+  done
 
-    for pkg in "${sys_pkgs[@]}"; do
-        if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
-            missing_sys+=("$pkg")
-        fi
-    done
+  if ((${#missing_sys[@]} > 0)); then
+    run sudo pacman -S --needed --noconfirm "${missing_sys[@]}" || return 1
+  fi
 
-    if (( ${#missing_sys[@]} > 0 )); then
-        run sudo pacman -S --needed --noconfirm "${missing_sys[@]}" || return 1
+  tick
+
+  if ! command -v yt-dlp >/dev/null 2>&1; then
+    if pacman -Si yt-dlp >/dev/null 2>&1; then
+      run sudo pacman -S --needed --noconfirm yt-dlp || return 1
+    elif detect_aur_helper; then
+      run "$AUR_HELPER" -S --needed yt-dlp || return 1
+    else
+      warn "yt-dlp not found in pacman or AUR helper."
+      return 1
     fi
+  fi
 
+  tick
+
+  if ((DRY_RUN)); then
+    info "Would clone ytdl-gui and create wrapper at $wrapper."
     tick
-
-    if ! command -v yt-dlp >/dev/null 2>&1; then
-        if pacman -Si yt-dlp >/dev/null 2>&1; then
-            run sudo pacman -S --needed --noconfirm yt-dlp || return 1
-        elif detect_aur_helper; then
-            run "$AUR_HELPER" -S --needed yt-dlp || return 1
-        else
-            warn "yt-dlp not found in pacman or AUR helper."
-            return 1
-        fi
-    fi
-
+    info "Would verify main.py and executable permissions."
     tick
+    return 0
+  fi
 
-    if (( DRY_RUN )); then
-        info "Would clone ytdl-gui and create wrapper at $wrapper."
-        tick
-        info "Would verify main.py and executable permissions."
-        tick
-        return 0
-    fi
+  mkdir -p "$DATA_HOME/irmb" "$BIN_HOME" || return 1
 
-    mkdir -p "$DATA_HOME/irmb" "$BIN_HOME" || return 1
+  quiet_run \
+    "Downloading ytdl-gui" \
+    git clone --depth=1 \
+    "$GITHUB/ytdl-gui.git" \
+    "$repo_dir" || return 1
 
-    quiet_run \
-        "Downloading ytdl-gui" \
-        git clone --depth=1 \
-        "$GITHUB/ytdl-gui.git" \
-        "$repo_dir" || return 1
+  tick
 
-    tick
+  [[ -f "$repo_dir/main.py" && ! -L "$repo_dir/main.py" ]] || return 1
 
-    [[ -f "$repo_dir/main.py" && ! -L "$repo_dir/main.py" ]] || return 1
-
-    cat > "$wrapper" <<'EOF'
+  cat >"$wrapper" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 EOF
-    printf 'exec python3 %q "$@"\n' "$repo_dir/main.py" >> "$wrapper"
-    chmod 755 "$wrapper" || return 1
-    [[ -x "$wrapper" ]] || return 1
+  printf 'exec python3 %q "$@"\n' "$repo_dir/main.py" >>"$wrapper"
+  chmod 755 "$wrapper" || return 1
+  [[ -x "$wrapper" ]] || return 1
 
+  tick
+}
+
+# ============================================================
+# TASK SWITCHER
+# ============================================================
+
+install_task_switcher() {
+  local source="$WORKDIR/IR-MB-Task-Switcher"
+  local target="$DATA_HOME/kwin/tabbox/irmb_red_protocol"
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    STATUS["Task Switcher"]="PRESERVED"
+    info "Task Switcher already exists."
+    return 0
+  fi
+
+  tick
+
+  quiet_run \
+    "Downloading IR-MB Task Switcher" \
+    git clone --depth=1 \
+    "$GITHUB/IR-MB-Task-Switcher.git" \
+    "$source" || return 1
+
+  tick
+
+  if ((DRY_RUN)); then
+    info "Would validate Task Switcher package."
     tick
+    info "Would execute the original installer."
+    tick
+    info "Would verify installation."
+    tick
+    return 0
+  fi
+
+  [[ -f "$source/install.sh" &&
+    -f "$source/package/metadata.json" &&
+    -f "$source/package/contents/ui/main.qml" ]] ||
+    return 1
+
+  bash -n "$source/install.sh" || return 1
+
+  ok "Task Switcher package validated."
+
+  tick
+
+  clear_panel
+
+  (
+    cd "$source" || exit 1
+    bash ./install.sh
+  ) || return 1
+
+  tick
+
+  [[ -f "$target/metadata.json" &&
+    -f "$target/contents/ui/main.qml" ]] ||
+    return 1
+
+  ok "Task Switcher installation verified."
+  info "Enable it in System Settings → Window Management → Task Switcher."
+
+  tick
 }
 
 # ============================================================
@@ -2134,85 +2200,102 @@ EOF
 
 install_collection() {
 
-    if [[ "$MODE" == "irmb" ]]; then
-        section "01 / 01" "IR-MB COLLECTION"
-    else
-        section "09 / 10" "IR-MB COLLECTION"
-    fi
+  if [[ "$MODE" == "irmb" ]]; then
+    section "01 / 01" "IR-MB COLLECTION"
+  else
+    section "09 / 10" "IR-MB COLLECTION"
+  fi
 
-    card \
-        "01" \
-        "TERMINAL HUB" \
-        "Your terminals. One place." \
-        "KDE Plasma Widget" \
-        "Irmb7108/IR-MB-Terminal-Hub"
+  card \
+    "01" \
+    "TERMINAL HUB" \
+    "Your terminals. One place." \
+    "KDE Plasma Widget" \
+    "Irmb7108/IR-MB-Terminal-Hub"
 
-    if confirm "Install Terminal Hub?"; then
+  if confirm "Install Terminal Hub?"; then
 
-        job \
-            "Terminal Hub" 5 \
-            install_widget \
-            "Terminal Hub" \
-            "IR-MB-Terminal-Hub" \
-            "org.irmb.terminalhub"
+    job \
+      "Terminal Hub" 5 \
+      install_widget \
+      "Terminal Hub" \
+      "IR-MB-Terminal-Hub" \
+      "org.irmb.terminalhub"
 
-    else
-        skip_job "Terminal Hub"
-    fi
+  else
+    skip_job "Terminal Hub"
+  fi
 
-    card \
-        "02" \
-        "NETWORK HUB" \
-        "Your network. One glance." \
-        "KDE Plasma Widget" \
-        "Irmb7108/IR-MB-Network-Hub"
+  card \
+    "02" \
+    "NETWORK HUB" \
+    "Your network. One glance." \
+    "KDE Plasma Widget" \
+    "Irmb7108/IR-MB-Network-Hub"
 
-    if confirm "Install Network Hub?"; then
+  if confirm "Install Network Hub?"; then
 
-        job \
-            "Network Hub" 5 \
-            install_widget \
-            "Network Hub" \
-            "IR-MB-Network-Hub" \
-            "org.irmb.networkhub"
+    job \
+      "Network Hub" 5 \
+      install_widget \
+      "Network Hub" \
+      "IR-MB-Network-Hub" \
+      "org.irmb.networkhub"
 
-    else
-        skip_job "Network Hub"
-    fi
+  else
+    skip_job "Network Hub"
+  fi
 
-    card \
-        "03" \
-        "RED PROTOCOL" \
-        "Your desktop. Your protocol." \
-        "KDE Plasma Desktop Collection" \
-        "Irmb7108/IR-MB-Red-Protocol"
+  card \
+    "03" \
+    "RED PROTOCOL" \
+    "Your desktop. Your protocol." \
+    "KDE Plasma Desktop Collection" \
+    "Irmb7108/IR-MB-Red-Protocol"
 
-    if confirm "Install RED PROTOCOL?"; then
+  if confirm "Install RED PROTOCOL?"; then
 
-        job \
-            "RED PROTOCOL" 6 \
-            install_red_protocol
+    job \
+      "RED PROTOCOL" 6 \
+      install_red_protocol
 
-    else
-        skip_job "RED PROTOCOL"
-    fi
+  else
+    skip_job "RED PROTOCOL"
+  fi
 
-    card \
-        "04" \
-        "YTDL-GUI" \
-        "Personal graphical download manager." \
-        "Python / Qt Application" \
-        "Irmb7108/ytdl-gui"
+  card \
+    "04" \
+    "YTDL-GUI" \
+    "Personal graphical download manager." \
+    "Python / Qt Application" \
+    "Irmb7108/ytdl-gui"
 
-    if confirm "Install ytdl-gui?"; then
+  if confirm "Install ytdl-gui?"; then
 
-        job \
-            "ytdl-gui" 5 \
-            install_ytdl
+    job \
+      "ytdl-gui" 5 \
+      install_ytdl
 
-    else
-        skip_job "ytdl-gui"
-    fi
+  else
+    skip_job "ytdl-gui"
+  fi
+
+  card \
+    "05" \
+    "TASK SWITCHER" \
+    "Cyber-minimal Alt+Tab for Plasma 6." \
+    "KWin Window Switcher" \
+    "Irmb7108/IR-MB-Task-Switcher"
+
+  if confirm "Install Task Switcher?"; then
+
+    job \
+      "Task Switcher" 5 \
+      install_task_switcher
+
+  else
+    skip_job "Task Switcher"
+  fi
 }
 
 # ============================================================
@@ -2220,67 +2303,67 @@ install_collection() {
 # ============================================================
 
 install_wg() {
-    local service=""
+  local service=""
 
-    if pacman -Qq wgtunnel-bin >/dev/null 2>&1; then
-        info "WG Tunnel is already installed."
+  if pacman -Qq wgtunnel-bin >/dev/null 2>&1; then
+    info "WG Tunnel is already installed."
 
-    elif pacman -Si wgtunnel-bin >/dev/null 2>&1; then
-        run sudo pacman -S \
-            --needed \
-            wgtunnel-bin || return 1
+  elif pacman -Si wgtunnel-bin >/dev/null 2>&1; then
+    run sudo pacman -S \
+      --needed \
+      wgtunnel-bin || return 1
 
-    elif detect_aur_helper; then
-        run "$AUR_HELPER" -S \
-            --needed \
-            wgtunnel-bin || return 1
+  elif detect_aur_helper; then
+    run "$AUR_HELPER" -S \
+      --needed \
+      wgtunnel-bin || return 1
+
+  else
+    warn "No supported AUR helper available."
+    return 1
+  fi
+
+  tick
+
+  if confirm "Enable WG Tunnel system daemon?" "N"; then
+
+    if ((DRY_RUN)); then
+      info "Would detect the WG Tunnel system daemon."
+      info "Would enable the detected service."
+      tick
+      return 0
+    fi
+
+    if systemctl cat wgtunnel-daemon.service \
+      >/dev/null 2>&1; then
+
+      service="wgtunnel-daemon.service"
+
+    elif systemctl cat wgtunnel.service \
+      >/dev/null 2>&1; then
+
+      service="wgtunnel.service"
 
     else
-        warn "No supported AUR helper available."
-        return 1
+      warn "WG Tunnel system daemon not found."
+      return 1
     fi
 
-    tick
+    info "Detected service: $service"
 
-    if confirm "Enable WG Tunnel system daemon?" "N"; then
+    run sudo systemctl enable --now \
+      "$service" || return 1
 
-        if (( DRY_RUN )); then
-            info "Would detect the WG Tunnel system daemon."
-            info "Would enable the detected service."
-            tick
-            return 0
-        fi
-
-        if systemctl cat wgtunnel-daemon.service \
-            >/dev/null 2>&1; then
-
-            service="wgtunnel-daemon.service"
-
-        elif systemctl cat wgtunnel.service \
-            >/dev/null 2>&1; then
-
-            service="wgtunnel.service"
-
-        else
-            warn "WG Tunnel system daemon not found."
-            return 1
-        fi
-
-        info "Detected service: $service"
-
-        run sudo systemctl enable --now \
-            "$service" || return 1
-
-        if ! systemctl is-active --quiet "$service"; then
-            warn "WG Tunnel daemon did not become active."
-            return 1
-        fi
-
-        ok "WG Tunnel daemon is active."
+    if ! systemctl is-active --quiet "$service"; then
+      warn "WG Tunnel daemon did not become active."
+      return 1
     fi
 
-    tick
-    return 0
+    ok "WG Tunnel daemon is active."
+  fi
+
+  tick
+  return 0
 }
 
 # ============================================================
@@ -2288,238 +2371,237 @@ install_wg() {
 # ============================================================
 
 status_row() {
-    local name="$1"
-    local state="${STATUS[$name]:-}"
-    local color="$DIM"
-    local symbol="─"
+  local name="$1"
+  local state="${STATUS[$name]:-}"
+  local color="$DIM"
+  local symbol="─"
 
-    [[ -n "$state" ]] || return 0
+  [[ -n "$state" ]] || return 0
 
-    case "$state" in
-        COMPLETED)
-            color="$GREEN"
-            symbol="✓"
-            ;;
-        PLANNED)
-            color="$CYAN"
-            symbol="◇"
-            ;;
-        FAILED)
-            color="$RED"
-            symbol="✗"
-            ;;
-        PRESERVED)
-            color="$AMBER"
-            symbol="●"
-            ;;
-    esac
+  case "$state" in
+  COMPLETED)
+    color="$GREEN"
+    symbol="✓"
+    ;;
+  PLANNED)
+    color="$CYAN"
+    symbol="◇"
+    ;;
+  FAILED)
+    color="$RED"
+    symbol="✗"
+    ;;
+  PRESERVED)
+    color="$AMBER"
+    symbol="●"
+    ;;
+  esac
 
-    printf '  %s%s%s  %-28s %s%14s%s\n' \
-        "$color" "$symbol" "$RESET" \
-        "$name" "$color" "$state" "$RESET"
+  printf '  %s%s%s  %-28s %s%14s%s\n' \
+    "$color" "$symbol" "$RESET" \
+    "$name" "$color" "$state" "$RESET"
 }
 
 metric() {
-    local label="$1"
-    local count="$2"
-    local max="$3"
-    local color="$4"
-    local width
+  local label="$1"
+  local count="$2"
+  local max="$3"
+  local color="$4"
+  local width
 
-    (( max > 0 )) || max=1
+  ((max > 0)) || max=1
 
-    width=$((count * 22 / max))
+  width=$((count * 22 / max))
 
-    printf '  %-16s %s' "$label" "$color"
+  printf '  %-16s %s' "$label" "$color"
 
-    repeat_char "█" "$width"
+  repeat_char "█" "$width"
 
-    printf '%s' "$BORDER"
+  printf '%s' "$BORDER"
 
-    repeat_char "─" "$((22 - width))"
+  repeat_char "─" "$((22 - width))"
 
-    printf '%s %4d\n' "$RESET" "$count"
+  printf '%s %4d\n' "$RESET" "$count"
 }
 
 report() {
-    local max=1
-    local value
-    local name
-    local color="$GREEN"
-    local added="${#INSTALLED[@]}"
-    local percent=0
-    local filled=0
+  local max=1
+  local value
+  local name
+  local color="$GREEN"
+  local added="${#INSTALLED[@]}"
+  local percent=0
+  local filled=0
 
-    clear_panel
+  clear_panel
 
-    if (( DRY_RUN )); then
-        added="${#PLANNED[@]}"
+  if ((DRY_RUN)); then
+    added="${#PLANNED[@]}"
+  fi
+
+  for value in \
+    "$added" \
+    "${#EXISTING[@]}" \
+    "${#FAILED[@]}" \
+    "${#SKIPPED[@]}"; do
+
+    if ((value > max)); then
+      max="$value"
     fi
+  done
 
-    for value in \
-        "$added" \
-        "${#EXISTING[@]}" \
-        "${#FAILED[@]}" \
-        "${#SKIPPED[@]}"; do
+  if ((TOTAL_JOBS > 0)); then
+    percent=$((FINISHED_JOBS * 100 / TOTAL_JOBS))
+    ((percent > 100)) && percent=100
+  fi
 
-        if (( value > max )); then
-            max="$value"
-        fi
+  filled=$((percent * BAR_WIDTH / 100))
+
+  printf '\n'
+  line
+  printf '\n'
+
+  if ((DRY_RUN)); then
+
+    color="$CYAN"
+
+    printf '  %s◇  INSTALLATION PREVIEW%s\n\n' \
+      "$CYAN" "$RESET"
+
+    printf '  Review your planned installation operations.\n'
+
+  elif ((${#FAILED[@]} > 0)); then
+
+    color="$AMBER"
+
+    printf '  %s!  COMPLETED WITH ERRORS%s\n\n' \
+      "$AMBER" "$RESET"
+
+    printf '  Some operations require your attention.\n'
+
+  else
+
+    printf '  %s✓  INSTALLATION COMPLETE%s\n\n' \
+      "$GREEN" "$RESET"
+
+    printf '  Selected installation operations completed.\n'
+
+  fi
+
+  printf '\n'
+  line
+
+  printf '\n  %sINSTALLATION SUMMARY%s\n\n' \
+    "$CYAN" "$RESET"
+
+  if ((DRY_RUN)); then
+    metric "Planned" "$added" "$max" "$CYAN"
+  else
+    metric "Packages added" "$added" "$max" "$GREEN"
+  fi
+
+  metric "Existing" "${#EXISTING[@]}" "$max" "$CYAN"
+  metric "Skipped" "${#SKIPPED[@]}" "$max" "$AMBER"
+  metric "Failures" "${#FAILED[@]}" "$max" "$RED"
+
+  if [[ "$MODE" == "full" || "$MODE" == "irmb" ]]; then
+
+    printf '\n'
+    line
+
+    printf '\n  %sIR-MB COLLECTION%s\n\n' \
+      "$CYAN" "$RESET"
+
+    status_row "Terminal Hub"
+    status_row "Network Hub"
+    status_row "RED PROTOCOL"
+    status_row "ytdl-gui"
+    status_row "Task Switcher"
+
+  fi
+
+  if [[ "$MODE" != "irmb" ]]; then
+
+    printf '\n'
+    line
+
+    printf '\n  %sPERSONAL ENVIRONMENT%s\n\n' \
+      "$CYAN" "$RESET"
+
+    status_row "Dotfiles"
+    status_row "LazyVim"
+    status_row "Developer Fonts"
+    status_row "Fish Shell"
+    status_row "Telegram Desktop"
+    status_row "TMOG"
+    status_row "moxdl"
+    status_row "WG Tunnel"
+
+  fi
+
+  if ((${#FAILED[@]} > 0)); then
+
+    printf '\n'
+    line
+
+    printf '\n  %sFAILED OPERATIONS%s\n\n' \
+      "$RED" "$RESET"
+
+    for name in "${FAILED[@]}"; do
+
+      printf '  %s✗%s  %s\n' \
+        "$RED" "$RESET" "$name"
+
     done
+  fi
 
-    if (( TOTAL_JOBS > 0 )); then
-        percent=$((FINISHED_JOBS * 100 / TOTAL_JOBS))
-        (( percent > 100 )) && percent=100
-    fi
+  printf '\n'
+  line
 
-    filled=$((percent * BAR_WIDTH / 100))
+  printf '\n  %sOVERALL PROGRESS%s\n\n' \
+    "$WHITE" "$RESET"
 
-    printf '\n'
-    line
-    printf '\n'
+  printf '  %s▕%s' "$DIM" "$color"
 
-    if (( DRY_RUN )); then
+  repeat_char "█" "$filled"
 
-        color="$CYAN"
+  printf '%s' "$BORDER"
 
-        printf '  %s◇  INSTALLATION PREVIEW%s\n\n' \
-            "$CYAN" "$RESET"
+  repeat_char "░" "$((BAR_WIDTH - filled))"
 
-        printf '  Review your planned installation operations.\n'
+  printf '%s▏%s %3d%%\n\n' "$DIM" "$RESET" "$percent"
 
-    elif (( ${#FAILED[@]} > 0 )); then
+  printf '  %-18s %s\n' "Duration" "$(elapsed_time)"
 
-        color="$AMBER"
+  printf '  %-18s %d/%d\n' \
+    "Jobs processed" "$FINISHED_JOBS" "$TOTAL_JOBS"
 
-        printf '  %s!  COMPLETED WITH ERRORS%s\n\n' \
-            "$AMBER" "$RESET"
+  if ((DRY_RUN)); then
 
-        printf '  Some operations require your attention.\n'
+    printf '  %-18s %s\n' "System changes" "None requested"
 
-    else
+  else
 
-        printf '  %s✓  INSTALLATION COMPLETE%s\n\n' \
-            "$GREEN" "$RESET"
+    printf '  %-18s %s\n' "Installation log" "$LOG_FILE"
 
-        printf '  Selected installation operations completed.\n'
+  fi
 
-    fi
+  printf '\n'
+  line
 
-    printf '\n'
-    line
+  printf '\n  %sRiceInstaller v%s%s\n' \
+    "$WHITE" "$VERSION" "$RESET"
 
-    printf '\n  %sINSTALLATION SUMMARY%s\n\n' \
-        "$CYAN" "$RESET"
+  printf '  %sArch Linux Personal Environment Installer%s\n\n' \
+    "$DIM" "$RESET"
 
-    if (( DRY_RUN )); then
-        metric "Planned" "$added" "$max" "$CYAN"
-    else
-        metric "Packages added" "$added" "$max" "$GREEN"
-    fi
+  printf '  Developed by %sIR-MB%s\n' \
+    "$RED" "$RESET"
 
-    metric "Existing" "${#EXISTING[@]}" "$max" "$CYAN"
-    metric "Skipped" "${#SKIPPED[@]}" "$max" "$AMBER"
-    metric "Failures" "${#FAILED[@]}" "$max" "$RED"
+  printf '  %sgithub.com/Irmb7108/dotfiles%s\n\n' \
+    "$CYAN" "$RESET"
 
-    if [[ "$MODE" == "full" || "$MODE" == "irmb" ]]; then
-
-        printf '\n'
-        line
-
-        printf '\n  %sIR-MB COLLECTION%s\n\n' \
-            "$CYAN" "$RESET"
-
-        status_row "Terminal Hub"
-        status_row "Network Hub"
-        status_row "RED PROTOCOL"
-        status_row "ytdl-gui"
-
-    fi
-
-    if [[ "$MODE" != "irmb" ]]; then
-
-        printf '\n'
-        line
-
-        printf '\n  %sPERSONAL ENVIRONMENT%s\n\n' \
-            "$CYAN" "$RESET"
-
-        status_row "Dotfiles"
-        status_row "LazyVim"
-        status_row "Developer Fonts"
-        status_row "Fish Shell"
-        status_row "Telegram Desktop"
-        status_row "TMOG"
-        status_row "moxdl"
-        status_row "WG Tunnel"
-
-
-
-    fi
-
-    if (( ${#FAILED[@]} > 0 )); then
-
-        printf '\n'
-        line
-
-        printf '\n  %sFAILED OPERATIONS%s\n\n' \
-            "$RED" "$RESET"
-
-        for name in "${FAILED[@]}"; do
-
-            printf '  %s✗%s  %s\n' \
-                "$RED" "$RESET" "$name"
-
-        done
-    fi
-
-    printf '\n'
-    line
-
-    printf '\n  %sOVERALL PROGRESS%s\n\n' \
-        "$WHITE" "$RESET"
-
-    printf '  %s▕%s' "$DIM" "$color"
-
-    repeat_char "█" "$filled"
-
-    printf '%s' "$BORDER"
-
-    repeat_char "░" "$((BAR_WIDTH - filled))"
-
-    printf '%s▏%s %3d%%\n\n' "$DIM" "$RESET" "$percent"
-
-    printf '  %-18s %s\n' "Duration" "$(elapsed_time)"
-
-    printf '  %-18s %d/%d\n' \
-        "Jobs processed" "$FINISHED_JOBS" "$TOTAL_JOBS"
-
-    if (( DRY_RUN )); then
-
-        printf '  %-18s %s\n' "System changes" "None requested"
-
-    else
-
-        printf '  %-18s %s\n' "Installation log" "$LOG_FILE"
-
-    fi
-
-    printf '\n'
-    line
-
-    printf '\n  %sRiceInstaller v%s%s\n' \
-        "$WHITE" "$VERSION" "$RESET"
-
-    printf '  %sArch Linux Personal Environment Installer%s\n\n' \
-        "$DIM" "$RESET"
-
-    printf '  Developed by %sIR-MB%s\n' \
-        "$RED" "$RESET"
-
-    printf '  %sgithub.com/Irmb7108/dotfiles%s\n\n' \
-        "$CYAN" "$RESET"
-
-    log "Installation report generated."
+  log "Installation report generated."
 }
 
 # ============================================================
@@ -2527,206 +2609,208 @@ report() {
 # ============================================================
 
 main() {
-    banner
+  banner
 
-    if [[ "$MODE" == "check" ]]; then
-        return 0
+  if [[ "$MODE" == "check" ]]; then
+    return 0
+  fi
+
+  if ! confirm "Start installation?"; then
+
+    printf '\n  Installation cancelled.\n'
+    return 0
+  fi
+
+  command -v pacman >/dev/null 2>&1 ||
+    fatal "Pacman was not found."
+
+  if [[ "$MODE" == "full" ]]; then
+
+    command -v sudo >/dev/null 2>&1 ||
+      fatal "sudo is required."
+  fi
+
+  if ((DRY_RUN)); then
+
+    WORKDIR="/tmp/irmb-rice.DRY-RUN"
+
+  else
+
+    if [[ -L "$LOG_FILE" ]]; then
+      fatal "Log path must not be a symbolic link."
     fi
 
-    if ! confirm "Start installation?"; then
-
-        printf '\n  Installation cancelled.\n'
-        return 0
+    if ! (
+      umask 077
+      touch "$LOG_FILE"
+    ); then
+      fatal "Cannot create installation log."
     fi
 
-    command -v pacman >/dev/null 2>&1 ||
-        fatal "Pacman was not found."
+    chmod 600 "$LOG_FILE" ||
+      fatal "Cannot protect installation log."
 
-    if [[ "$MODE" == "full" ]]; then
+    WORKDIR=$(mktemp -d /tmp/irmb-rice.XXXXXXXX) ||
+      fatal "Cannot create temporary workspace."
 
-        command -v sudo >/dev/null 2>&1 ||
-            fatal "sudo is required."
-    fi
+  fi
 
-    if (( DRY_RUN )); then
+  log "RiceInstaller v$VERSION started."
 
-        WORKDIR="/tmp/irmb-rice.DRY-RUN"
+  if [[ "$MODE" == "full" ]]; then
+
+    section "01 / 10" "SYSTEM UPDATE"
+
+    job "System Update" 1 system_update ||
+      fatal "System update failed. Installation stopped."
+
+    section "02 / 10" "ESSENTIAL DEPENDENCIES"
+
+    job \
+      "Core Dependencies" \
+      "${#core_packages[@]}" \
+      install_core ||
+      fatal "Essential dependency installation failed."
+
+    section "03 / 10" "AUR HELPER"
+
+    job "AUR Helper" 3 install_yay
+
+    section "04 / 10" "APPLICATIONS & DEVELOPMENT"
+
+    job \
+      "Application Packages" \
+      "${#packages[@]}" \
+      install_packages
+
+  elif ((!DRY_RUN)); then
+
+    command -v git >/dev/null 2>&1 ||
+      fatal "Git is required."
+
+  fi
+
+  run mkdir -p \
+    "$CONFIG_HOME" \
+    "$DATA_HOME" \
+    "$BIN_HOME" \
+    "$APP_HOME" \
+    "$DESKTOP_HOME" \
+    "$FONT_HOME" ||
+    fatal "Unable to prepare user directories."
+
+  case "$MODE" in
+
+  full)
+
+    section "05 / 10" "STANDALONE APPLICATIONS"
+
+    job "Telegram Desktop" 5 install_telegram
+
+    job "TMOG" 5 install_tmog
+    job "moxdl" 3 install_mox
+
+    section "06 / 10" "PERSONAL DOTFILES"
+
+    job "Dotfiles" 6 install_dotfiles
+
+    section "07 / 10" "NEOVIM & LAZYVIM"
+
+    card \
+      "NV" \
+      "NEOVIM // LAZYVIM" \
+      "Official Starter + Personal Plugins" \
+      "Development Environment" \
+      "Irmb7108/nvim"
+
+    job "LazyVim" 8 install_lazyvim
+
+    section "08 / 10" "DEVELOPER FONTS & SHELL"
+
+    warn "SF Mono fonts are subject to their license terms."
+
+    if confirm "Install SFMono Nerd Fonts if permitted?"; then
+
+      job "Developer Fonts" 3 install_fonts
 
     else
 
-        if [[ -L "$LOG_FILE" ]]; then
-            fatal "Log path must not be a symbolic link."
-        fi
-
-        if ! (umask 077; touch "$LOG_FILE"); then
-            fatal "Cannot create installation log."
-        fi
-
-        chmod 600 "$LOG_FILE" ||
-            fatal "Cannot protect installation log."
-
-        WORKDIR=$(mktemp -d /tmp/irmb-rice.XXXXXXXX) ||
-            fatal "Cannot create temporary workspace."
+      skip_job "Developer Fonts"
 
     fi
 
-    log "RiceInstaller v$VERSION started."
+    if confirm "Set Fish as default shell?"; then
 
-    if [[ "$MODE" == "full" ]]; then
+      job "Fish Shell" 2 configure_fish
 
-        section "01 / 10" "SYSTEM UPDATE"
+    else
 
-        job "System Update" 1 system_update ||
-            fatal "System update failed. Installation stopped."
-
-        section "02 / 10" "ESSENTIAL DEPENDENCIES"
-
-        job \
-            "Core Dependencies" \
-            "${#core_packages[@]}" \
-            install_core ||
-            fatal "Essential dependency installation failed."
-
-        section "03 / 10" "AUR HELPER"
-
-        job "AUR Helper" 3 install_yay
-
-        section "04 / 10" "APPLICATIONS & DEVELOPMENT"
-
-        job \
-            "Application Packages" \
-            "${#packages[@]}" \
-            install_packages
-
-    elif (( ! DRY_RUN )); then
-
-        command -v git >/dev/null 2>&1 ||
-            fatal "Git is required."
+      skip_job "Fish Shell"
 
     fi
 
-    run mkdir -p \
-        "$CONFIG_HOME" \
-        "$DATA_HOME" \
-        "$BIN_HOME" \
-        "$APP_HOME" \
-        "$DESKTOP_HOME" \
-        "$FONT_HOME" ||
-        fatal "Unable to prepare user directories."
+    install_collection
 
-    case "$MODE" in
+    section "10 / 10" "ADDITIONAL APPLICATIONS"
 
-        full)
+    if confirm "Install WG Tunnel?"; then
 
-            section "05 / 10" "STANDALONE APPLICATIONS"
+      job "WG Tunnel" 2 install_wg
 
-            job "Telegram Desktop" 5 install_telegram
+    else
 
-            job "TMOG" 5 install_tmog
-            job "moxdl" 3 install_mox
+      skip_job "WG Tunnel"
 
-
-            section "06 / 10" "PERSONAL DOTFILES"
-
-            job "Dotfiles" 6 install_dotfiles
-
-            section "07 / 10" "NEOVIM & LAZYVIM"
-
-            card \
-                "NV" \
-                "NEOVIM // LAZYVIM" \
-                "Official Starter + Personal Plugins" \
-                "Development Environment" \
-                "Irmb7108/nvim"
-
-            job "LazyVim" 8 install_lazyvim
-
-            section "08 / 10" "DEVELOPER FONTS & SHELL"
-
-            warn "SF Mono fonts are subject to their license terms."
-
-            if confirm "Install SFMono Nerd Fonts if permitted?"; then
-
-                job "Developer Fonts" 3 install_fonts
-
-            else
-
-                skip_job "Developer Fonts"
-
-            fi
-
-            if confirm "Set Fish as default shell?"; then
-
-                job "Fish Shell" 2 configure_fish
-
-            else
-
-                skip_job "Fish Shell"
-
-            fi
-
-            install_collection
-
-            section "10 / 10" "ADDITIONAL APPLICATIONS"
-
-            if confirm "Install WG Tunnel?"; then
-
-                job "WG Tunnel" 2 install_wg
-
-            else
-
-                skip_job "WG Tunnel"
-
-            fi
-            ;;
-
-        irmb)
-
-            install_collection
-            ;;
-
-        lazyvim)
-
-            section "01 / 01" "NEOVIM & LAZYVIM"
-
-            card \
-                "NV" \
-                "NEOVIM // LAZYVIM" \
-                "Official Starter + Personal Plugins" \
-                "Development Environment" \
-                "Irmb7108/nvim"
-
-            job "LazyVim" 8 install_lazyvim
-            ;;
-
-        dotfiles)
-
-            section "01 / 01" "PERSONAL DOTFILES"
-
-            job "Dotfiles" 6 install_dotfiles
-            ;;
-
-    esac
-
-    report
-
-    if (( ${#FAILED[@]} > 0 )); then
-        return 1
     fi
+    ;;
 
-    if (( ! DRY_RUN )) && [[ "$MODE" == "full" ]]; then
+  irmb)
 
-        if confirm "Reboot system now?" "N"; then
+    install_collection
+    ;;
 
-            cleanup
-            WORKDIR=""
+  lazyvim)
 
-            sudo reboot || return 1
+    section "01 / 01" "NEOVIM & LAZYVIM"
 
-        fi
+    card \
+      "NV" \
+      "NEOVIM // LAZYVIM" \
+      "Official Starter + Personal Plugins" \
+      "Development Environment" \
+      "Irmb7108/nvim"
+
+    job "LazyVim" 8 install_lazyvim
+    ;;
+
+  dotfiles)
+
+    section "01 / 01" "PERSONAL DOTFILES"
+
+    job "Dotfiles" 6 install_dotfiles
+    ;;
+
+  esac
+
+  report
+
+  if ((${#FAILED[@]} > 0)); then
+    return 1
+  fi
+
+  if ((!DRY_RUN)) && [[ "$MODE" == "full" ]]; then
+
+    if confirm "Reboot system now?" "N"; then
+
+      cleanup
+      WORKDIR=""
+
+      sudo reboot || return 1
+
     fi
+  fi
 
-    return 0
+  return 0
 }
 
 main
