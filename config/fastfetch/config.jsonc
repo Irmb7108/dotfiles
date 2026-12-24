@@ -1,0 +1,109 @@
+{
+"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+"logo": {
+"type": "file",
+"source": "~/.config/fastfetch/irmb-arch-small.txt",
+"padding": {
+"top": 1,
+"left": 1,
+"right": 3
+},
+"color": {
+"1": "38;2;255;51;68",
+"2": "38;2;37;216;223"
+}
+},
+"display": {
+"separator": " │ ",
+"color": {
+"separator": "38;2;25;58;67",
+"keys": "38;2;37;216;223",
+"title": "38;2;255;51;68"
+}
+},
+"modules": [
+"break",
+{
+"type": "custom",
+"format": "\u001b[38;2;255;51;68m╭─\u001b[0m \u001b[1;38;2;220;230;234mIR-MB // RED PROTOCOL\u001b[0m"
+},
+{
+"type": "title",
+"key": "󰀄 User",
+"keyColor": "38;2;255;51;68",
+"format": "{1}@{2}"
+},
+{
+"type": "os",
+"key": " OS",
+"keyColor": "38;2;37;216;223"
+},
+{
+"type": "command",
+"key": "󰃰 Age",
+"keyColor": "38;2;255;183;115",
+"text": "b=$(stat -c %W / 2>/dev/null); [ \"${b:-0}\" -le 0 ] && b=$(stat -c %Y /etc/hostname 2>/dev/null); echo $(( ($(date +%s) - b) / 86400 )) days"
+},
+{
+"type": "kernel",
+"key": " Kernel",
+"keyColor": "38;2;120;183;255"
+},
+{
+"type": "uptime",
+"key": "󰅐 Uptime",
+"keyColor": "38;2;57;230;161"
+},
+{
+"type": "packages",
+"key": "󰏖 Pkgs",
+"keyColor": "38;2;189;147;249"
+},
+{
+"type": "shell",
+"key": " Shell",
+"keyColor": "38;2;57;230;161"
+},
+{
+"type": "de",
+"key": " DE",
+"keyColor": "38;2;37;216;223"
+},
+{
+"type": "wm",
+"key": "󱂬 WM",
+"keyColor": "38;2;120;183;255"
+},
+{
+"type": "terminal",
+"key": " Term",
+"keyColor": "38;2;255;183;115"
+},
+{
+"type": "cpu",
+"key": " CPU",
+"keyColor": "38;2;255;51;68"
+},
+{
+"type": "memory",
+"key": "󰍛 RAM",
+"keyColor": "38;2;57;230;161"
+},
+{
+"type": "disk",
+"key": "󰋊 Disk",
+"keyColor": "38;2;37;216;223",
+"folders": "/"
+},
+{
+"type": "custom",
+"format": "\u001b[38;2;25;58;67m╰────────────────────────────\u001b[0m"
+},
+{
+"type": "colors",
+"paddingLeft": 2,
+"symbol": "circle"
+},
+"break"
+]
+}
