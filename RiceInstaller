@@ -912,6 +912,7 @@ packages=(
   python-pynvim
   tree-sitter-cli
   lazygit
+  vazirmatn-fonts
 )
 
 install_packages() {
