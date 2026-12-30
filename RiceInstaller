@@ -875,9 +875,9 @@ packages=(
   konsole
   rofi
 
-  harmonoid-bin
+  sonora-bin
   spotify
-  tabby-bin
+  oculante
   discord
 
   gedit
