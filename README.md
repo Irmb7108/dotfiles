@@ -660,7 +660,7 @@ Custom Telegram themes inspired by the same dark desktop aesthetic.
 
 - IR-MB FSociety
 - IR-MB Black Eclipse
-- [Telegram Theme Collection](https://t.me/addtheme/nZ1WFr1i3PT26CmP)
+- [Telegram Theme Collection](https://t.me/addtheme/KuX3yArqQfM8XhHm)
 
 Some themes and resources are maintained separately from this
 repository and are not automatically deployed by RiceInstaller.
